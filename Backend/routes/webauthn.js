@@ -14,8 +14,12 @@ const { protect } = require('../middleware/auth');
 const challenges = new Map();
 
 const RP_NAME = 'Nexfolio';
-const RP_ID = process.env.RP_ID || 'localhost';
-const ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+
+// 🚨 CRITICAL FIX: Hardcode the production domains as the ultimate fallback.
+// This ensures that even if Render is missing the environment variables, 
+// the WebAuthn check won't fail on Vercel.
+const RP_ID = process.env.WEBAUTHN_RP_ID || process.env.RP_ID || 'full-stack7.vercel.app';
+const ORIGIN = process.env.CLIENT_ORIGIN || 'https://full-stack7.vercel.app';
 
 // ─────────────────────────────────────────────────
 // REGISTRATION (authenticated user registers their fingerprint)
