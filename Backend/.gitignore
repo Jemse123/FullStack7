@@ -1,0 +1,43 @@
+
+.env
+
+# --- added for clean deploy ---
+node_modules/
+.env
+.env.*
+!.env.example
+*.bak
+*.bak.*
+*.log
+npm-debug.log*
+coverage/
+dist/
+build/
+.vscode/
+.idea/
+*.cjs
+fix-*.ps1
+diagnose-*.cjs
+# --- deploy hygiene ---
+node_modules/
+.env
+.env.*
+!.env.example
+*.bak
+*.bak.*
+*.log
+npm-debug.log*
+coverage/
+dist/
+build/
+.vscode/
+.idea/
+
+# --- one-off fixer scripts (keep out of production) ---
+*.cjs
+fix-*.ps1
+diagnose-*.cjs
+dump-*.js
+check-*.js
+uploads/
+!uploads/.gitkeep

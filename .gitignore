@@ -1,0 +1,34 @@
+# Dependencies
+**/node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+**/dist/
+**/build/
+**/.vite/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local development
+.vscode/
+.idea/
+*.local
+
+# Backend uploads (keep placeholder only)
+Backend/uploads/*
+!Backend/uploads/.gitkeep
+
+# Temporary diagnostic and repair scripts
+**/fix-*.ps1
+**/diagnose-*.cjs
+**/mongo-*-test.cjs
+**/mongo-diag*.cjs
+
+# Large source dump; keep private until reviewed
+Project_Source_Code.txt
