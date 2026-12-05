@@ -1,11 +1,18 @@
 import axios from 'axios';
-const api = axios.create({ baseURL: '/api' });
+
+// Hardcoded Render URL so Vercel cannot ignore it
+const api = axios.create({ 
+  baseURL: 'https://fullstack7-backend.onrender.com/api' 
+});
+
 api.interceptors.request.use((cfg) => {
   const t = localStorage.getItem('token');
   if (t) cfg.headers.Authorization = 'Bearer ' + t;
   return cfg;
 });
+
 export default api;
+
 // ─── Upload a single file with real progress tracking ───
 export const uploadWithProgress = (file, onProgress) => {
   const fd = new FormData();
