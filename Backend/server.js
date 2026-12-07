@@ -1,4 +1,4 @@
-const dns = require('node:dns');
+﻿const dns = require('node:dns');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 require('dotenv').config();
@@ -8,7 +8,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
 
-// ─── Routes ─────────────────────────────────────────────────
+// â”€â”€â”€ Routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const authRoutes       = require('./routes/auth');
 const projectRoutes    = require('./routes/projects');
 const blockRoutes      = require('./routes/blocks');
@@ -58,7 +58,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-// ─── Connect + Auto-seed ────────────────────────────────────
+// â”€â”€â”€ Connect + Auto-seed â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, connectTimeoutMS: 30000 })
   .then(async () => {
     console.log('Mongo connected successfully!');
@@ -75,7 +75,7 @@ mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, conne
         await Capability.insertMany(
           DEFAULT_CAPABILITIES.map((c, i) => ({ ...c, order: i, isPublic: true, isSeeded: true }))
         );
-        console.log('✅ Auto-seeded capabilities');
+        console.log('âœ… Auto-seeded capabilities');
       }
     } catch (e) { console.error('Capability seed error:', e.message); }
 
@@ -86,7 +86,7 @@ mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, conne
         await Promotion.insertMany(
           DEFAULT_PROMOTIONS.map((p, i) => ({ ...p, order: i }))
         );
-        console.log('✅ Auto-seeded promotions');
+        console.log('âœ… Auto-seeded promotions');
       }
     } catch (e) { console.error('Promotion seed error:', e.message); }
 
@@ -97,11 +97,12 @@ mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, conne
         await SidebarLink.insertMany(
           DEFAULT_SIDEBAR.map((s, i) => ({ ...s, order: i }))
         );
-        console.log('✅ Auto-seeded sidebar');
+        console.log('âœ… Auto-seeded sidebar');
       }
     } catch (e) { console.error('Sidebar seed error:', e.message); }
 
-    app.use('/api/presence', require('./routes/presence'));
+    app.use('/api/site-control', require('./routes/siteControl'));
+app.use('/api/presence', require('./routes/presence'));
 
 app.use('/api/sociallinks', require('./routes/sociallinks'));
 app.use('/api/premium-config', require('./routes/premiumConfig'));

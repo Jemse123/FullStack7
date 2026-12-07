@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+﻿import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import MasterControl from './pages/MasterControl';
 import { useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
+import SiteLockdown from './components/SiteLockdown';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import SignIn from './pages/SignIn';
@@ -50,6 +51,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <SiteLockdown />
         <Layout>
           <Routes>
             <Route path="/" element={<Home />} />
