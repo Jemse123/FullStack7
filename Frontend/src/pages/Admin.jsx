@@ -39,11 +39,11 @@ export default function Admin() {
   const [stats, setStats] = useState({});
   const [users, setUsers] = useState([]);
   const [payments, setPayments] = useState([]);
-  const [lockdown, setLockdown] = useState(false);
-  const [guestEmail, setGuestEmail] = useState('');
-  const [guestHours, setGuestHours] = useState(24);
-  const [guestLink, setGuestLink] = useState('');
-  const [lockdownBusy, setLockdownBusy] = useState(false);
+  
+  
+  
+  
+  
   const [capabilities, setCapabilities] = useState([]);
   const [promotions, setPromotions] = useState([]);
   const [emergencies, setEmergencies] = useState([]);
@@ -91,7 +91,7 @@ export default function Admin() {
       const wg = await api.get('/widgets');
       setWidgets(wg.data);
       const pc = await api.get('/premium-config');
-      fetchLockdownStatus();
+      
       setPremiumConfig(pc.data);
     } catch { /* ignore */ }
   };
@@ -264,7 +264,7 @@ export default function Admin() {
 
           {/* â•â•â• OVERVIEW â•â•â• */}
           {tab === 'overview' && (
-            <div className={elative mb-10 p-8 rounded-[2rem] border transition-all duration-700 overflow-hidden }>
+            <div className={
               
               {lockdown && <div className="absolute top-0 left-0 w-full h-[2px] bg-red-500 shadow-[0_0_10px_red] animate-[scan_2s_ease-in-out_infinite]" />}
 
@@ -1725,6 +1725,7 @@ function SidebarLinkEditorWrapper({ link, onClose, onSaved }) {
   if (!Editor) return null;
   return <Editor link={link} onClose={onClose} onSaved={onSaved} />;
 }
+
 
 
 
