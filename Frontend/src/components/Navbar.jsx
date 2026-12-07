@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+﻿import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from 'framer-motion';
@@ -71,7 +71,7 @@ export default function Navbar({ onMenuClick }) {
     try {
       let { data } = await api.get('/capabilities');
       
-      // 🛡️ AUTO-RESEED: If DB is empty AND user is admin, seed defaults
+      // ðŸ›¡ï¸ AUTO-RESEED: If DB is empty AND user is admin, seed defaults
       if (data.length === 0 && user?.role === 'admin') {
         try {
           await api.post('/capabilities/reseed');
@@ -80,7 +80,7 @@ export default function Navbar({ onMenuClick }) {
         } catch {}
       }
       
-      // 🛡️ FALLBACK: If STILL empty (visitor before admin ever logs in), use hardcoded defaults
+      // ðŸ›¡ï¸ FALLBACK: If STILL empty (visitor before admin ever logs in), use hardcoded defaults
       setCapabilities(data.length > 0 ? data : DEFAULT_CAPABILITIES);
     } catch {
       setCapabilities(DEFAULT_CAPABILITIES);
@@ -386,7 +386,7 @@ export default function Navbar({ onMenuClick }) {
         )}
       </AnimatePresence>
 
-      {/* 🗑️ Delete Confirmation Modal */}
+      {/* ðŸ—‘ï¸ Delete Confirmation Modal */}
       <AnimatePresence>
         {confirmDelete && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -420,7 +420,7 @@ export default function Navbar({ onMenuClick }) {
         )}
       </AnimatePresence>
 
-      {/* 🗑️ Trash Bin Modal */}
+      {/* ðŸ—‘ï¸ Trash Bin Modal */}
       <AnimatePresence>
         {showTrash && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -485,7 +485,7 @@ export default function Navbar({ onMenuClick }) {
         onSelect={(item) => { navigate(`/?tag=${encodeURIComponent(item)}`); setIsMobileHudOpen(false); }}
       />
     
-      {/* 🚀 HYPER-DRIVE WARP PORTAL */}
+      {/* ðŸš€ HYPER-DRIVE WARP PORTAL */}
       <AnimatePresence>
         {warpState?.active && (
           <motion.div
@@ -613,7 +613,7 @@ function CapabilityEditorModal({ cap, onClose, onSaved }) {
   };
 
   const del = async () => {
-    if (!confirm(`⚠️ WARNING: You are about to permanently delete "${cap.title}". This will remove it for EVERYONE and cannot be undone. Are you sure?`)) return;
+    if (!confirm(`âš ï¸ WARNING: You are about to permanently delete "${cap.title}". This will remove it for EVERYONE and cannot be undone. Are you sure?`)) return;
     await api.delete(`/capabilities/${cap._id}`);
     onSaved();
   };
@@ -826,7 +826,7 @@ function CapabilityEditorModal({ cap, onClose, onSaved }) {
   );
 }
 
-// 🚀 QUANTUM MAGNETIC HOVER COMPONENT
+// ðŸš€ QUANTUM MAGNETIC HOVER COMPONENT
 function InteractiveNavItem({ item, gradient, onClick }) {
   const [hovered, setHovered] = useState(false);
   const [activeGradient, setActiveGradient] = useState(gradient);
@@ -834,7 +834,7 @@ function InteractiveNavItem({ item, gradient, onClick }) {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  // 🧬 SPECTRAL HASH: Unique color composition per component
+  // ðŸ§¬ SPECTRAL HASH: Unique color composition per component
   const textGradients = [
     'linear-gradient(90deg, #22d3ee, #ec4899, #8b5cf6, #22d3ee)',
     'linear-gradient(90deg, #10b981, #3b82f6, #8b5cf6, #10b981)',
@@ -938,9 +938,9 @@ function InteractiveNavItem({ item, gradient, onClick }) {
           animate={hovered ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
           className={`ml-auto text-[10px] font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r ${activeGradient}`}
         >
-          Enter
         </motion.span>
       </div>
     </motion.button>
   );
 }
+

@@ -29,13 +29,9 @@ export default function BlockCard({ block, onDelete, canDelete }) {
               )}
             </div>
           )}
-          <div className="min-w-0 max-w-[200px] md:max-w-[300px]">
+          <div className="min-w-0 flex-1">
             <div className="text-[10px] font-black uppercase tracking-widest text-accent mb-1">{block.type}</div>
-            {block.title && (
-              <h3 className="text-sm font-bold text-white leading-tight break-words">
-                {block.title.trim()}
-              </h3>
-            )}
+            {block.title && <h3 className="text-sm md:text-base font-bold text-white leading-tight line-clamp-2">{block.title}</h3>}
           </div>
         </div>
         {canDelete && (
@@ -48,7 +44,7 @@ export default function BlockCard({ block, onDelete, canDelete }) {
       {/* â”€â”€ BODY â”€â”€ */}
       {block.type === 'text' && (
         <p className="text-global-holo text-base md:text-lg font-medium whitespace-pre-wrap leading-relaxed">
-          {block.content ? block.content.trim() : ''}
+          {block.content}
         </p>
       )}
 
@@ -125,4 +121,3 @@ export default function BlockCard({ block, onDelete, canDelete }) {
     </motion.div>
   );
 }
-
