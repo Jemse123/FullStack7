@@ -6,7 +6,7 @@ export default function SiteLockdown() {
   const location = useLocation();
 
   useEffect(() => {
-    // 1. If they have a guest pass in the URL, save it
+    // 1. Check for guest pass in URL
     const params = new URLSearchParams(location.search);
     const passToken = params.get('pass');
     if (passToken) {
@@ -14,24 +14,27 @@ export default function SiteLockdown() {
     }
 
     const checkAccess = () => {
-      // 2. Check if they are logged in (have a token)
+      // 2. Check if they are logged in
       const isLoggedIn = !!localStorage.getItem('token');
       
-      // 3. Check if they have a valid guest pass
+      // 3. Check if they have a guest pass
       const hasGuestPass = !!localStorage.getItem('guest_pass');
 
-      // 4. If they are logged in OR have a guest pass, DO NOT redirect.
+      // 4. If logged in OR guest, do NOTHING. Let them browse.
       if (isLoggedIn || hasGuestPass) return;
 
-      // 5. If they are on the Home page and NOT logged in, start the 5s timer
+      // 5. If NOT logged in and on the Home page, start the 5s timer
       if (location.pathname === '/') {
         const timer = setTimeout(() => {
-          nav('/signin?lockdown=true', { replace: true });
+          // Double check they haven't logged in during those 5 seconds
+          if (!localStorage.getItem('token')) {
+            nav('/signin?lockdown=true', { replace: true });
+          }
         }, 5000);
         return () => clearTimeout(timer);
       }
 
-      // 6. If they try to visit any other page (without logging in), kick them immediately
+      // 6. If they try to visit any protected page without logging in, kick them immediately
       if (location.pathname !== '/signin' && location.pathname !== '/signup') {
         nav('/signin?lockdown=true', { replace: true });
       }
