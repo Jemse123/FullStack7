@@ -6,35 +6,41 @@ export default function SiteLockdown() {
   const nav = useNavigate();
   const location = useLocation();
   const [isLocked, setIsLocked] = useState(false);
-  const [isGuest, setIsGuest] = useState(false);
 
   useEffect(() => {
-    // 1. Check for guest pass in URL
+    // 1. Check for guest pass in URL (allows bypassing the 5s timer)
     const params = new URLSearchParams(location.search);
     const passToken = params.get('pass');
     if (passToken) {
       localStorage.setItem('guest_pass', passToken);
     }
 
-    // 2. Fetch the current lockdown status from backend
     const checkStatus = async () => {
       try {
         const storedPass = localStorage.getItem('guest_pass') || '';
         const { data } = await api.get(`/site-control/status?passToken=${storedPass}`);
         
         if (data.lockdown) setIsLocked(true);
-        if (data.guest) setIsGuest(true);
 
-        // If they are locked and NOT a guest, start the 5-second timer
+        // If lockdown is active, they are NOT a guest, and they are on the home page
         if (data.lockdown && !data.guest) {
-          if (location.pathname !== '/signin' && location.pathname !== '/signup') {
+          
+          // Only start the timer if they are on the EXACT home page "/"
+          if (location.pathname === '/') {
             
-            // THE 5 SECOND TIMER
+            // Start the 5-second timer
             const timer = setTimeout(() => {
-              nav('/signin?lockdown=true');
+              // Force navigate to signin without a page refresh
+              nav('/signin?lockdown=true', { replace: true });
             }, 5000);
 
+            // Cleanup timer if they navigate away before 5 seconds
             return () => clearTimeout(timer);
+          }
+          
+          // If they try to visit other pages while locked, kick them immediately
+          if (location.pathname !== '/signin' && location.pathname !== '/signup') {
+             nav('/signin?lockdown=true', { replace: true });
           }
         }
       } catch (err) {
