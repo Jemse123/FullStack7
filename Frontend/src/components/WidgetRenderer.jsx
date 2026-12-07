@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+﻿import { motion } from 'framer-motion';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function WidgetRenderer({ widget }) {
@@ -11,7 +11,7 @@ export default function WidgetRenderer({ widget }) {
       className={`glass p-4 rounded-2xl overflow-hidden ${custom || ''}`}
     >
       {title && (
-        <div className="text-xs font-black text-cyan-400 uppercase tracking-widest mb-3">
+        <div className="inline-block px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-[10px] font-black text-cyan-400 uppercase tracking-widest mb-3 shadow-[0_0_10px_rgba(34,211,238,0.2)]">
           {title}
         </div>
       )}
@@ -136,7 +136,7 @@ export default function WidgetRenderer({ widget }) {
         <div className="space-y-1">
           {(config.links || []).map((l, i) => (
             <a key={i} href={l.url} target="_blank" rel="noreferrer" className="block px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm text-cyan-400 transition">
-              {l.label} →
+              {l.label} â†’
             </a>
           ))}
         </div>

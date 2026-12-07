@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+﻿import { motion } from 'framer-motion';
 import { Trash2, ExternalLink, Download, FileText, Link as LinkIcon } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -17,7 +17,7 @@ export default function BlockCard({ block, onDelete, canDelete }) {
       animate={{ opacity: 1, y: 0 }}
       className="glass p-4 relative group"
     >
-      {/* ── HEADER ── */}
+      {/* â”€â”€ HEADER â”€â”€ */}
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
           {owner && (
@@ -29,9 +29,9 @@ export default function BlockCard({ block, onDelete, canDelete }) {
               )}
             </div>
           )}
-          <div className="min-w-0">
-            <div className="text-xs uppercase tracking-wider text-accent">{block.type}</div>
-            {block.title && <h3 className="font-semibold mt-0.5 truncate">{block.title}</h3>}
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-black uppercase tracking-widest text-accent mb-1">{block.type}</div>
+            {block.title && <h3 className="text-sm md:text-base font-bold text-white leading-tight line-clamp-2">{block.title}</h3>}
           </div>
         </div>
         {canDelete && (
@@ -41,7 +41,7 @@ export default function BlockCard({ block, onDelete, canDelete }) {
         )}
       </div>
 
-      {/* ── BODY ── */}
+      {/* â”€â”€ BODY â”€â”€ */}
       {block.type === 'text' && (
         <p className="text-global-holo text-base md:text-lg font-medium whitespace-pre-wrap leading-relaxed">
           {block.content}
@@ -73,7 +73,7 @@ export default function BlockCard({ block, onDelete, canDelete }) {
         </a>
       )}
 
-      {/* 📊 CHART BLOCK */}
+      {/* ðŸ“Š CHART BLOCK */}
       {block.type === 'chart' && block.chartConfig?.data?.length > 0 && (
         <div className="bg-black/40 p-3 rounded-xl border border-cyan-400/30">
           <div className="h-48 w-full">
@@ -107,12 +107,12 @@ export default function BlockCard({ block, onDelete, canDelete }) {
         </div>
       )}
 
-      {/* ── FOOTER ── */}
+      {/* â”€â”€ FOOTER â”€â”€ */}
       <div className="mt-4 text-[11px] text-zinc-500 flex items-center justify-between border-t border-white/5 pt-2">
         <span className="truncate">
           {owner ? `By ${ownerName}` : 'Anonymous'}
-          {block.visibility === 'premium' && <span className="ml-2 text-yellow-400">🔒 Premium</span>}
-          {block.visibility === 'private' && <span className="ml-2 text-red-400">🔐 Private</span>}
+          {block.visibility === 'premium' && <span className="ml-2 text-yellow-400">ðŸ”’ Premium</span>}
+          {block.visibility === 'private' && <span className="ml-2 text-red-400">ðŸ” Private</span>}
         </span>
         <span className="shrink-0 ml-2">
           {block.createdAt ? new Date(block.createdAt).toLocaleString() : ''}
