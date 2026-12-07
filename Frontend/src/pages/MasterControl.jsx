@@ -833,38 +833,7 @@ export default function MasterControl() {
         </div>
 
         {/* STAT STRIP */}
-        {/* ═══ LOCKDOWN CONTROLS ═══ */}
-          <div className={elative mb-8 p-6 rounded-3xl border transition-all duration-500 overflow-hidden }>
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
-              <div>
-                <h3 className="text-xl font-black flex items-center gap-2">
-                  <ShieldAlert className={lockdown ? 'text-red-500 animate-pulse' : 'text-zinc-500'} /> 
-                  <span className={lockdown ? 'text-red-400' : 'text-white'}>SITE ACCESS CONTROL</span>
-                </h3>
-                <p className="text-xs text-zinc-400 mt-1">
-                  {lockdown ? "🚨 LOCKDOWN ACTIVE. Public users are redirected to sign in after 5 seconds." : "System secure. Public access is currently allowed."}
-                </p>
-              </div>
-              <button onClick={toggleLockdown} disabled={lockdownBusy} className={px-6 py-3 rounded-xl font-black transition-all }>
-                {lockdown ? 'DISENGAGE LOCKDOWN' : 'ENGAGE LOCKDOWN'}
-              </button>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/10 relative z-10">
-               <div className="flex flex-col sm:flex-row gap-2">
-                  <input className="input flex-1 bg-black/50" placeholder="Guest Email" value={guestEmail} onChange={e => setGuestEmail(e.target.value)} />
-                  <select className="input w-32 bg-black/50" value={guestHours} onChange={e => setGuestHours(e.target.value)}>
-                    <option value={1}>1 Hour</option>
-                    <option value={24}>24 Hours</option>
-                    <option value={72}>3 Days</option>
-                  </select>
-                  <button onClick={generateGuestPass} className="bg-cyan-500 text-black px-6 rounded-xl font-bold">Generate</button>
-               </div>
-               {guestLink && <div className="mt-2 text-xs text-cyan-300 break-all bg-cyan-950/50 p-2 rounded">{guestLink}</div>}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           <StatPill icon={Users} value={onlineCount} label="Online" tone="green" live />
           <StatPill icon={AlertTriangle} value={newAlerts} label="New alerts" tone="amber" live={newAlerts > 0} />
           <StatPill icon={ShieldAlert} value={criticalCount} label="Critical" tone="red" live={criticalCount > 0} />
@@ -1022,4 +991,5 @@ export default function MasterControl() {
     </div>
   );
 }
+
 
