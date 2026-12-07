@@ -12,45 +12,34 @@ export default function ProtectedRoute({ children, premium = false, admin = fals
   if (user.role === 'admin') return children;
 
   // 2. Suspended/Blocked check
-  if (user.suspensionUntil && new Date(user.suspensionUntil) > new Date()) {
-    return <Navigate to="/suspended" replace />;
-  }
-  if (user.blocked || user.status === 'blocked') {
-    return <Navigate to="/suspended" replace />;
-  }
+  if (user.suspensionUntil && new Date(user.suspensionUntil) > new Date()) return <Navigate to="/suspended" replace />;
+  if (user.blocked || user.status === 'blocked') return <Navigate to="/suspended" replace />;
 
-  // 3. REJECTED USERS: Force them to /pending and keep them there
+  // 3. Rejected users must re-upload
   if (user.status === 'rejected') {
-    if (location.pathname !== '/pending') {
-      return <Navigate to="/pending" replace />;
-    }
-    return children; // Let them see the /pending page
-  }
-
-  // 4. STEP 1: Verification (Webcam/Liveness)
-  if (!user.verificationEvidence) {
-    if (location.pathname !== '/verify') {
-      return <Navigate to="/verify" replace />;
-    }
+    if (location.pathname !== '/pending') return <Navigate to="/pending" replace />;
     return children;
   }
 
-  // 5. STEP 2: ID Upload (National ID)
-  if (!user.nationalIdUrl && location.pathname !== '/pending') {
-    return <Navigate to="/pending" replace />;
+  // 4. Step 1: Webcam Verification
+  if (!user.verificationEvidence) {
+    if (location.pathname !== '/verify') return <Navigate to="/verify" replace />;
+    return children;
   }
 
-  // If pending approval, keep them on /pending
-  if (user.status === 'pending' && location.pathname !== '/pending') {
-    return <Navigate to="/pending" replace />;
+  // 5. Step 2: ID Upload and Admin Approval
+  if (!user.nationalIdUrl || user.status !== 'approved') {
+    if (location.pathname !== '/pending') return <Navigate to="/pending" replace />;
+    return children;
   }
 
-  // 6. STEP 3: Premium Check
-  if (premium && user.plan !== 'premium' && user.status === 'approved') {
-    return <Navigate to="/premium" replace />;
+  // 6. Step 3: Premium Payment
+  if (user.plan !== 'premium') {
+    if (location.pathname !== '/premium') return <Navigate to="/premium" replace />;
+    return children;
   }
 
-  // 7. Block non-admins from admin
+  // 7. Block non-admins from admin pages
   if (admin) return <Navigate to="/dashboard" replace />;
 
   return children;
