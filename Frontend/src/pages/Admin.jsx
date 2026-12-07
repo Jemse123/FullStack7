@@ -264,6 +264,59 @@ export default function Admin() {
 
           {/* â•â•â• OVERVIEW â•â•â• */}
           {tab === 'overview' && (
+            <div className={elative mb-10 p-8 rounded-[2rem] border transition-all duration-700 overflow-hidden }>
+              
+              {lockdown && <div className="absolute top-0 left-0 w-full h-[2px] bg-red-500 shadow-[0_0_10px_red] animate-[scan_2s_ease-in-out_infinite]" />}
+
+              <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                  <h3 className="text-2xl font-black flex items-center gap-3">
+                    <ShieldAlert className={lockdown ? 'text-red-500 animate-bounce' : 'text-zinc-500'} size={32} /> 
+                    <span className={lockdown ? 'text-red-400 drop-shadow-[0_0_10px_rgba(239,68,68,0.8)]' : 'text-white'}>
+                      SITE ACCESS CONTROL
+                    </span>
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-2 max-w-md">
+                    {lockdown ? "🚨 EMERGENCY PROTOCOL ACTIVE. Unregistered guests get 5 seconds before being forced to sign in." : "System secure. The public website is visible to all visitors."}
+                  </p>
+                </div>
+
+                <button onClick={toggleLockdown} disabled={lockdownBusy} 
+                  className={elative group px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-lg transition-all duration-300 transform hover:scale-105 disabled:opacity-50 overflow-hidden }>
+                  <span className="relative z-10 flex items-center gap-2">
+                    {lockdown ? '🔴 DISENGAGE LOCKDOWN' : '🟢 ENGAGE LOCKDOWN'}
+                  </span>
+                </button>
+              </div>
+
+              <div className={elative z-10 mt-8 pt-6 border-t transition-colors duration-500 }>
+                <h4 className="text-sm font-black text-white mb-3 flex items-center gap-2 uppercase tracking-widest">
+                  <Key size={16} className={lockdown ? 'text-red-400' : 'text-cyan-400'} /> Generate Temporary Guest Pass
+                </h4>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input className="input flex-1 bg-black/50 border-white/10 focus:border-cyan-400" placeholder="Guest Email Address" value={guestEmail} onChange={e => setGuestEmail(e.target.value)} />
+                  <select className="input w-full sm:w-40 bg-black/50 border-white/10 focus:border-cyan-400 text-white" value={guestHours} onChange={e => setGuestHours(e.target.value)}>
+                    <option value={1}>1 Hour</option>
+                    <option value={24}>24 Hours</option>
+                    <option value={72}>3 Days</option>
+                    <option value={168}>7 Days</option>
+                  </select>
+                  <button onClick={generateGuestPass} className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black px-8 py-3 rounded-xl shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all">
+                    GENERATE
+                  </button>
+                </div>
+
+                {guestLink && (
+                  <div className="mt-4 p-4 bg-cyan-950/40 border border-cyan-500/50 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <code className="text-cyan-300 text-xs sm:text-sm break-all font-mono select-all">{guestLink}</code>
+                    <button onClick={() => { navigator.clipboard.writeText(guestLink); toast.success('Copied!'); }} className="whitespace-nowrap bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/40 hover:text-white px-4 py-2 rounded-lg text-xs font-bold transition-all border border-cyan-500/30">
+                      Copy Link
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <StatCard label="Total Users" value={stats.users} icon={Users} color="from-emerald-400 to-teal-500" sub={`${stats.premiumUsers} premium`} />
@@ -1672,6 +1725,7 @@ function SidebarLinkEditorWrapper({ link, onClose, onSaved }) {
   if (!Editor) return null;
   return <Editor link={link} onClose={onClose} onSaved={onSaved} />;
 }
+
 
 
 
