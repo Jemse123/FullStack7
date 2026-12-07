@@ -39,6 +39,11 @@ export default function Admin() {
   const [stats, setStats] = useState({});
   const [users, setUsers] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [lockdown, setLockdown] = useState(false);
+  const [guestEmail, setGuestEmail] = useState('');
+  const [guestHours, setGuestHours] = useState(24);
+  const [guestLink, setGuestLink] = useState('');
+  const [lockdownBusy, setLockdownBusy] = useState(false);
   const [capabilities, setCapabilities] = useState([]);
   const [promotions, setPromotions] = useState([]);
   const [emergencies, setEmergencies] = useState([]);
@@ -86,6 +91,7 @@ export default function Admin() {
       const wg = await api.get('/widgets');
       setWidgets(wg.data);
       const pc = await api.get('/premium-config');
+      fetchLockdownStatus();
       setPremiumConfig(pc.data);
     } catch { /* ignore */ }
   };
@@ -125,6 +131,37 @@ export default function Admin() {
   const updateUserStatus = async (id, status) => {
     await api.patch(`/admin/users/${id}/status`, { status });
     load(); toast.success(`User ${status}`);
+  };
+
+  const fetchLockdownStatus = async () => {
+    try {
+      const { data } = await api.get('/site-control/status');
+      setLockdown(data.lockdown);
+    } catch (e) {}
+  };
+
+  const toggleLockdown = async () => {
+    setLockdownBusy(true);
+    try {
+      await api.patch('/site-control/toggle-lockdown', { lockdown: !lockdown });
+      setLockdown(!lockdown);
+      toast.success(Lockdown );
+    } catch (e) {
+      toast.error('Failed to toggle lockdown');
+    } finally {
+      setLockdownBusy(false);
+    }
+  };
+
+  const generateGuestPass = async () => {
+    if (!guestEmail) return toast.error('Enter an email');
+    try {
+      const { data } = await api.post('/site-control/guest-pass', { email: guestEmail, hours: guestHours });
+      setGuestLink(data.guestLink);
+      toast.success('Guest pass generated!');
+    } catch (e) {
+      toast.error('Failed to generate pass');
+    }
   };
 
   const updatePaymentStatus = async (id, status) => {
@@ -1635,5 +1672,7 @@ function SidebarLinkEditorWrapper({ link, onClose, onSaved }) {
   if (!Editor) return null;
   return <Editor link={link} onClose={onClose} onSaved={onSaved} />;
 }
+
+
 
 
