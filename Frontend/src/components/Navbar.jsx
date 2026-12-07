@@ -9,7 +9,7 @@ import api from '../lib/api';
 import { DEFAULT_CAPABILITIES } from '../lib/defaultCapabilities';
 import toast from 'react-hot-toast';
 
-const MENU_WIDTH = 280;
+const MENU_WIDTH = 'auto';
 const EDGE_PADDING = 20;
 
 const TiltButton = ({ children, className, isHot, glowColor }) => {
@@ -230,7 +230,7 @@ export default function Navbar({ onMenuClick }) {
                 return (
                   <div
                     key={cap._id}
-                    className="relative h-full flex items-center snap-item py-1 px-0.5 group/cap"
+                    className="relative h-full w-fit flex items-center snap-item py-1 px-0.5 group/cap"
                     onMouseEnter={(e) => handleMouseEnter(cap, e)}
                     onMouseLeave={() => handleMouseLeave(cap)}
                     onClick={(e) => { e.stopPropagation(); if (isActive) closeMenu(); else openMenu(cap, e); }}
@@ -886,13 +886,7 @@ function InteractiveNavItem({ item, gradient, onClick }) {
   };
 
   return (
-    <motion.button
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onClick={onClick}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d", perspective: 1000 }}
-      className="relative w-full text-left px-4 py-3 rounded-xl overflow-hidden group/item"
+    <motion.button className="w-fit text-left px-4 py-3 rounded-xl overflow-hidden group/item"
     >
       {/* Dynamic Chromatic Border */}
       <div className={`absolute inset-0 rounded-xl bg-gradient-to-r ${activeGradient} opacity-0 group-hover/item:opacity-100 transition-all duration-300 animate-shifting-gradient`} />
@@ -943,5 +937,7 @@ function InteractiveNavItem({ item, gradient, onClick }) {
     </motion.button>
   );
 }
+
+
 
 
