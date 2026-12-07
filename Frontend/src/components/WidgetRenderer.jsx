@@ -11,8 +11,8 @@ export default function WidgetRenderer({ widget }) {
       className={`glass p-4 rounded-2xl overflow-hidden ${custom || ''}`}
     >
       {title && (
-        <div className="inline-block px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-[10px] font-black text-cyan-400 uppercase tracking-widest mb-3 shadow-[0_0_10px_rgba(34,211,238,0.2)]">
-          {title}
+        <div className="inline-block max-w-full px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-[10px] font-black text-cyan-400 uppercase tracking-widest mb-3 shadow-[0_0_10px_rgba(34,211,238,0.2)] truncate">
+          {title.trim()}
         </div>
       )}
       {children}
@@ -36,7 +36,7 @@ export default function WidgetRenderer({ widget }) {
   if (type === 'text') {
     return (
       <Wrapper>
-        <p className="text-sm text-zinc-300 whitespace-pre-wrap">{config.content || ''}</p>
+        <p className="text-sm text-zinc-300 whitespace-pre-wrap">{config.content ? config.content.trim() : ''}</p>
       </Wrapper>
     );
   }
@@ -146,3 +146,4 @@ export default function WidgetRenderer({ widget }) {
 
   return null;
 }
+
