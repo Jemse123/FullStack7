@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useRef } from 'react';
+﻿import { useEffect, useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Users, AlertTriangle, ShieldAlert, Ban, Bell, Search, Send, Lock, Unlock,
@@ -6,11 +6,12 @@ import {
   Power, Siren, Megaphone, Shield, Activity, Zap, Wifi,
 } from 'lucide-react';
 import api from '../lib/api';
+import toast from 'react-hot-toast';
 
 // ---------- helpers ----------
 function hash(s = '') { let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0; return Math.abs(h); }
 function timeAgo(date) {
-  if (!date) return '—';
+  if (!date) return 'â€”';
   const s = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
   if (s < 5) return 'now';
   if (s < 60) return s + 's';
@@ -72,7 +73,7 @@ function StatPill({ icon: Icon, value, label, tone = 'cyan', live }) {
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-black text-white font-mono leading-none">{value ?? '—'}</span>
+            <span className="text-2xl font-black text-white font-mono leading-none">{value ?? 'â€”'}</span>
             {live && (
               <span className="relative flex h-1.5 w-1.5">
                 <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${T.dot} opacity-75`} />
@@ -95,7 +96,7 @@ function ThreatGauge({ value = 0 }) {
     green: { stroke: '#22c55e', glow: 'shadow-green-500/50', label: 'NOMINAL',  text: 'text-green-400' },
   }[tone];
   const pct = Math.min(100, Math.max(0, value));
-  const dash = (pct / 100) * 251; // 2πr where r=40
+  const dash = (pct / 100) * 251; // 2Ï€r where r=40
   return (
     <div className="relative flex flex-col items-center">
       <svg width="120" height="120" viewBox="0 0 100 100" className={'-rotate-90 ' + T.glow}>
@@ -146,7 +147,7 @@ function Radar({ users }) {
           style={{ left: `${d.x}%`, top: `${d.y}%`, boxShadow: d.blocked ? '0 0 8px #ef4444' : '0 0 8px #22c55e' }} />
       ))}
       <div className="absolute top-2 left-2 text-[8px] font-mono text-cyan-500/70 uppercase tracking-widest">
-        SYSTEM RADAR · LIVE
+        SYSTEM RADAR Â· LIVE
       </div>
       <div className="absolute bottom-2 right-2 text-[8px] font-mono text-cyan-500/70">
         {users.length} SIGNAL{users.length === 1 ? '' : 'S'}
@@ -183,10 +184,10 @@ function UserRow({ user, onNotify, onBlock, onView }) {
         <div className="text-[10px] text-zinc-500 truncate flex items-center gap-1">
           <span className="text-cyan-400 font-mono">{user.currentPage || '/'}</span>
           {user.lastReferrer && <>
-            <span className="text-zinc-700">·</span>
+            <span className="text-zinc-700">Â·</span>
             <span className="text-emerald-400">{user.lastReferrer}</span>
           </>}
-          <span className="text-zinc-700">·</span>
+          <span className="text-zinc-700">Â·</span>
           <span className="font-mono text-[9px]">{timeAgo(user.lastSeen)}</span>
         </div>
       </div>
@@ -220,7 +221,7 @@ function AlertRow({ e, onClick }) {
         <ShieldAlert size={12} className={S.split(' ').pop()} />
         <div className="flex-1 min-w-0">
           <div className="text-[11px] font-bold text-white truncate">{e.user?.name || 'Guest Visitor'}</div>
-          <div className="text-[9px] text-zinc-400 truncate">{e.reason || e.type} · {timeAgo(e.createdAt)}</div>
+          <div className="text-[9px] text-zinc-400 truncate">{e.reason || e.type} Â· {timeAgo(e.createdAt)}</div>
         </div>
         <span className={'text-[8px] px-1.5 py-0.5 rounded font-black uppercase ' +
           (e.status === 'new' ? 'bg-red-500 text-white animate-pulse' :
@@ -243,7 +244,7 @@ function Terminal({ events }) {
       {events.map((e, i) => (
         <div key={i} className="flex gap-2 py-0.5 border-b border-white/5">
           <span className="text-cyan-500 shrink-0">{new Date(e.t || e.ts || Date.now()).toLocaleTimeString('en-GB', { hour12: false })}</span>
-          <span className="text-zinc-600 shrink-0">▸</span>
+          <span className="text-zinc-600 shrink-0">â–¸</span>
           <span className={
             e.type === 'alert' ? 'text-red-400' :
             e.type === 'broadcast' ? 'text-amber-400' :
@@ -308,7 +309,7 @@ function NotifyModal({ user, onClose, onSend }) {
         <div className="flex gap-2">
           <button onClick={send} disabled={sending || !title.trim()}
             className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-black py-2 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50">
-            <Send size={14} /> {sending ? 'Sending…' : 'Send'}
+            <Send size={14} /> {sending ? 'Sendingâ€¦' : 'Send'}
           </button>
           <button onClick={onClose} className="px-4 py-2 text-zinc-400 hover:text-white text-sm">Cancel</button>
         </div>
@@ -359,12 +360,12 @@ function BroadcastModal({ onClose, onSend }) {
         </div>
         <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Headline"
           className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-white mb-2 focus:border-amber-500/50 outline-none" />
-        <textarea value={body} onChange={e => setBody(e.target.value)} placeholder="Details…" rows={3}
+        <textarea value={body} onChange={e => setBody(e.target.value)} placeholder="Detailsâ€¦" rows={3}
           className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-white mb-3 focus:border-amber-500/50 outline-none resize-none" />
         <div className="flex gap-2">
           <button onClick={send} disabled={sending || !title.trim()}
             className="flex-1 bg-amber-500 hover:bg-amber-400 text-black font-black py-2 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50">
-            <Megaphone size={14} /> {sending ? 'Broadcasting…' : 'Broadcast'}
+            <Megaphone size={14} /> {sending ? 'Broadcastingâ€¦' : 'Broadcast'}
           </button>
           <button onClick={onClose} className="px-4 py-2 text-zinc-400 hover:text-white text-sm">Cancel</button>
         </div>
@@ -421,7 +422,7 @@ function UserDetailModal({ user, onClose, onBlock, onNotify }) {
             <div className="text-lg font-black text-white truncate">{user.name}</div>
             <div className="text-xs text-zinc-400 truncate">{user.email}</div>
             <div className="text-[10px] text-zinc-500 mt-1 uppercase">
-              {user.plan || 'free'} · {user.blocked ? 'BLOCKED' : 'ONLINE'}
+              {user.plan || 'free'} Â· {user.blocked ? 'BLOCKED' : 'ONLINE'}
             </div>
           </div>
           <button onClick={onClose} className="text-zinc-400 hover:text-white"><X size={18} /></button>
@@ -446,11 +447,11 @@ function UserDetailModal({ user, onClose, onBlock, onNotify }) {
           </div>
           <div className="grid grid-cols-2 gap-2 text-[10px]">
             <div><span className="text-zinc-500">Browser:</span> <span className="text-white">{deviceLabel(d)}</span></div>
-            <div><span className="text-zinc-500">Platform:</span> <span className="text-white">{d.platform || '—'}</span></div>
-            <div><span className="text-zinc-500">Screen:</span> <span className="text-white font-mono">{d.screen || '—'}</span></div>
-            <div><span className="text-zinc-500">Cores:</span> <span className="text-white font-mono">{d.cores || '—'}</span></div>
-            <div><span className="text-zinc-500">Memory:</span> <span className="text-white font-mono">{d.memory || '—'}</span></div>
-            <div><span className="text-zinc-500">TZ:</span> <span className="text-white truncate">{d.timezone || '—'}</span></div>
+            <div><span className="text-zinc-500">Platform:</span> <span className="text-white">{d.platform || 'â€”'}</span></div>
+            <div><span className="text-zinc-500">Screen:</span> <span className="text-white font-mono">{d.screen || 'â€”'}</span></div>
+            <div><span className="text-zinc-500">Cores:</span> <span className="text-white font-mono">{d.cores || 'â€”'}</span></div>
+            <div><span className="text-zinc-500">Memory:</span> <span className="text-white font-mono">{d.memory || 'â€”'}</span></div>
+            <div><span className="text-zinc-500">TZ:</span> <span className="text-white truncate">{d.timezone || 'â€”'}</span></div>
           </div>
           <div className="text-[9px] text-zinc-600 mt-2 break-all font-mono">{d.userAgent || 'no UA recorded'}</div>
         </div>
@@ -495,7 +496,7 @@ function DebugPanel() {
       console.error('Presence API Error:', e);
       setState(s => ({
         ...s, status: 'error',
-        error: (e.response?.status || 'network') + ' · ' + (e.response?.data?.message || e.message),
+        error: (e.response?.status || 'network') + ' Â· ' + (e.response?.data?.message || e.message),
         lastCheck: new Date(),
       }));
     } finally {
@@ -514,7 +515,7 @@ function DebugPanel() {
     } catch (e) {
       setState(s => ({
         ...s,
-        pingStatus: { error: (e.response?.status || 'net') + ' · ' + (e.response?.data?.message || e.message) },
+        pingStatus: { error: (e.response?.status || 'net') + ' Â· ' + (e.response?.data?.message || e.message) },
       }));
     }
   };
@@ -541,28 +542,28 @@ function DebugPanel() {
         <button onClick={() => setExpanded(true)}
           className={`flex items-center gap-2 px-3 py-2 rounded-full border text-xs shadow-xl ${T.pill}`}>
           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: T.dot }} />
-          DBG · {state.status === 'ok' ? state.count + ' online' : state.status}
+          DBG Â· {state.status === 'ok' ? state.count + ' online' : state.status}
         </button>
       )}
       {expanded && (
         <div className="w-[420px] bg-zinc-950 border border-white/20 rounded-xl shadow-2xl p-3 text-xs">
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-            <span className="font-black text-white">🔬 DEBUG PANEL</span>
-            <button onClick={() => setExpanded(false)} className="text-zinc-500 hover:text-white">✕</button>
+            <span className="font-black text-white">ðŸ”¬ DEBUG PANEL</span>
+            <button onClick={() => setExpanded(false)} className="text-zinc-500 hover:text-white">âœ•</button>
           </div>
 
           <div className="space-y-1 mb-3">
             <div className="flex justify-between">
               <span className="text-zinc-500">GET /presence/online</span>
               <span className={state.status === 'ok' ? 'text-green-400' : 'text-red-400'}>
-                {state.status} · {state.count}
+                {state.status} Â· {state.count}
               </span>
             </div>
-            {state.error && <div className="text-red-400 break-all">⚠ {state.error}</div>}
+            {state.error && <div className="text-red-400 break-all">âš  {state.error}</div>}
             {state.lastCheck && <div className="text-zinc-600">checked {state.lastCheck.toLocaleTimeString()}</div>}
             {state.pingStatus && (
               <div className={state.pingStatus.error ? 'text-red-400' : 'text-green-400'}>
-                POST /presence/ping → {JSON.stringify(state.pingStatus)}
+                POST /presence/ping â†’ {JSON.stringify(state.pingStatus)}
               </div>
             )}
           </div>
@@ -571,7 +572,7 @@ function DebugPanel() {
             <div className="max-h-40 overflow-y-auto bg-black/60 rounded p-2 mb-2 border border-white/10">
               {state.data.map(u => (
                 <div key={u._id} className="text-zinc-300 py-0.5 truncate">
-                  <span className="text-cyan-400">●</span> {u.name} · {u.currentPage || '/'} · {u.blocked ? '🚫' : '✓'}
+                  <span className="text-cyan-400">â—</span> {u.name} Â· {u.currentPage || '/'} Â· {u.blocked ? 'ðŸš«' : 'âœ“'}
                 </div>
               ))}
             </div>
@@ -580,16 +581,16 @@ function DebugPanel() {
           <div className="flex gap-2">
             <button onClick={checkOnline}
               className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-1.5 rounded">
-              ⟳ Refresh
+              âŸ³ Refresh
             </button>
             <button onClick={forcePing}
               className="flex-1 bg-purple-500 hover:bg-purple-400 text-white font-bold py-1.5 rounded">
-              ⚡ Force Ping
+              âš¡ Force Ping
             </button>
           </div>
 
           <div className="mt-2 text-[10px] text-zinc-600 leading-tight">
-            Force Ping sends your current session as "online". If count goes 0→1 after clicking it, backend is healthy and the real user just needs to load their page.
+            Force Ping sends your current session as "online". If count goes 0â†’1 after clicking it, backend is healthy and the real user just needs to load their page.
           </div>
         </div>
       )}
@@ -617,14 +618,14 @@ function WelfareStatus({ userId }) {
       <div className="text-[9px] text-zinc-500 uppercase mb-1.5">Check-in status</div>
       {pending ? (
         <div className="text-[11px] text-amber-400 mb-1.5">
-          ⏳ Pending — sent {Math.floor((Date.now() - new Date(pending.sentAt).getTime()) / 1000)}s ago
+          â³ Pending â€” sent {Math.floor((Date.now() - new Date(pending.sentAt).getTime()) / 1000)}s ago
         </div>
       ) : onCd ? (
         <div className="text-[11px] text-zinc-400 mb-1.5">
-          🕒 Cooldown: {Math.ceil(s.cooldownMs / 1000)}s
+          ðŸ•’ Cooldown: {Math.ceil(s.cooldownMs / 1000)}s
         </div>
       ) : (
-        <div className="text-[11px] text-green-400 mb-1.5">✓ Ready to send</div>
+        <div className="text-[11px] text-green-400 mb-1.5">âœ“ Ready to send</div>
       )}
       {recent.length > 0 && (
         <div className="space-y-0.5">
@@ -709,7 +710,7 @@ export default function MasterControl() {
       events.push({ t: u.lastSeen, type: 'presence', text: `${u.name} @ ${u.currentPage || '/'}` });
     });
     emergencies.slice(0, 5).forEach(e => {
-      events.push({ t: e.createdAt, type: 'alert', text: `${e.severity.toUpperCase()} · ${e.user?.name || 'GUEST'} · ${e.reason || e.type}` });
+      events.push({ t: e.createdAt, type: 'alert', text: `${e.severity.toUpperCase()} Â· ${e.user?.name || 'GUEST'} Â· ${e.reason || e.type}` });
     });
     return events
       .filter(e => e.t)
@@ -800,10 +801,10 @@ export default function MasterControl() {
             </div>
             <div>
               <h1 className="text-2xl md:text-3xl font-black tracking-tighter bg-gradient-to-r from-cyan-300 via-purple-300 to-cyan-300 bg-clip-text text-transparent">
-                MASTER·CONTROL
+                MASTERÂ·CONTROL
               </h1>
               <div className="text-[9px] text-zinc-500 uppercase tracking-[0.4em] font-bold">
-                Command Center · v2 · Live
+                Command Center Â· v2 Â· Live
               </div>
             </div>
           </div>
@@ -822,7 +823,7 @@ export default function MasterControl() {
             <button onClick={() => setSound(s => !s)}
               className={'glass rounded-lg px-2.5 py-1.5 border text-xs font-bold flex items-center gap-1 ' +
                 (sound ? 'border-cyan-500/40 text-cyan-400' : 'border-white/10 text-zinc-500')}>
-              {sound ? '🔊' : '🔇'} {sound ? 'AUDIO' : 'MUTED'}
+              {sound ? 'ðŸ”Š' : 'ðŸ”‡'} {sound ? 'AUDIO' : 'MUTED'}
             </button>
             <button onClick={loadAll} disabled={refreshing}
               className="glass rounded-lg px-3 py-1.5 border border-cyan-500/30 hover:border-cyan-500/60 text-xs font-bold text-cyan-300 flex items-center gap-1.5">
@@ -832,7 +833,38 @@ export default function MasterControl() {
         </div>
 
         {/* STAT STRIP */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+        {/* ═══ LOCKDOWN CONTROLS ═══ */}
+          <div className={elative mb-8 p-6 rounded-3xl border transition-all duration-500 overflow-hidden }>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
+              <div>
+                <h3 className="text-xl font-black flex items-center gap-2">
+                  <ShieldAlert className={lockdown ? 'text-red-500 animate-pulse' : 'text-zinc-500'} /> 
+                  <span className={lockdown ? 'text-red-400' : 'text-white'}>SITE ACCESS CONTROL</span>
+                </h3>
+                <p className="text-xs text-zinc-400 mt-1">
+                  {lockdown ? "🚨 LOCKDOWN ACTIVE. Public users are redirected to sign in after 5 seconds." : "System secure. Public access is currently allowed."}
+                </p>
+              </div>
+              <button onClick={toggleLockdown} disabled={lockdownBusy} className={px-6 py-3 rounded-xl font-black transition-all }>
+                {lockdown ? 'DISENGAGE LOCKDOWN' : 'ENGAGE LOCKDOWN'}
+              </button>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-white/10 relative z-10">
+               <div className="flex flex-col sm:flex-row gap-2">
+                  <input className="input flex-1 bg-black/50" placeholder="Guest Email" value={guestEmail} onChange={e => setGuestEmail(e.target.value)} />
+                  <select className="input w-32 bg-black/50" value={guestHours} onChange={e => setGuestHours(e.target.value)}>
+                    <option value={1}>1 Hour</option>
+                    <option value={24}>24 Hours</option>
+                    <option value={72}>3 Days</option>
+                  </select>
+                  <button onClick={generateGuestPass} className="bg-cyan-500 text-black px-6 rounded-xl font-bold">Generate</button>
+               </div>
+               {guestLink && <div className="mt-2 text-xs text-cyan-300 break-all bg-cyan-950/50 p-2 rounded">{guestLink}</div>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           <StatPill icon={Users} value={onlineCount} label="Online" tone="green" live />
           <StatPill icon={AlertTriangle} value={newAlerts} label="New alerts" tone="amber" live={newAlerts > 0} />
           <StatPill icon={ShieldAlert} value={criticalCount} label="Critical" tone="red" live={criticalCount > 0} />
@@ -870,7 +902,7 @@ export default function MasterControl() {
                 <div className="relative">
                   <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-500" />
                   <input value={search} onChange={e => setSearch(e.target.value)}
-                    placeholder="search…"
+                    placeholder="searchâ€¦"
                     className="bg-black/50 border border-white/10 rounded-lg pl-7 pr-2 py-1 text-[11px] text-white w-48 focus:border-cyan-500/50 outline-none" />
                 </div>
               </div>
@@ -896,7 +928,7 @@ export default function MasterControl() {
                 <h2 className="text-xs font-black uppercase tracking-wider">Overrides</h2>
               </div>
               <div className="p-2 space-y-1.5">
-                <OverrideButton icon={Siren} label="Siren Test" sub="audio test · not punishment"
+                <OverrideButton icon={Siren} label="Siren Test" sub="audio test Â· not punishment"
                   tone="red" onClick={testSiren} />
                 <OverrideButton icon={Megaphone} label="Broadcast All" sub="message every user"
                   tone="amber" onClick={() => setBroadcastOpen(true)} />
@@ -957,16 +989,16 @@ export default function MasterControl() {
               LIVE
             </span>
             <span>poll 8s</span>
-            <span className="text-zinc-700">·</span>
-            <span>MEM {(metrics?.memory?.rss ? (metrics.memory.rss / 1048576).toFixed(0) + 'MB' : '—')}</span>
-            <span className="text-zinc-700">·</span>
-            <span>NODE {metrics?.node || '—'}</span>
+            <span className="text-zinc-700">Â·</span>
+            <span>MEM {(metrics?.memory?.rss ? (metrics.memory.rss / 1048576).toFixed(0) + 'MB' : 'â€”')}</span>
+            <span className="text-zinc-700">Â·</span>
+            <span>NODE {metrics?.node || 'â€”'}</span>
             <div className="flex-1 overflow-hidden whitespace-nowrap">
               <motion.div animate={{ x: [0, -1000] }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
                 className="inline-block pl-4">
                 {activity.slice(0, 8).map((e, i) => (
                   <span key={i} className="mr-8 text-zinc-600">
-                    ▸ {new Date(e.t).toLocaleTimeString('en-GB', { hour12: false })} {e.text}
+                    â–¸ {new Date(e.t).toLocaleTimeString('en-GB', { hour12: false })} {e.text}
                   </span>
                 ))}
               </motion.div>
@@ -990,3 +1022,4 @@ export default function MasterControl() {
     </div>
   );
 }
+
