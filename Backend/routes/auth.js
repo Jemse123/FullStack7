@@ -47,13 +47,17 @@ router.post('/signup', async (req, res) => {
     }
 
     const hash = await bcrypt.hash(password, 10);
-    const isFirst = (await User.countDocuments()) === 0;
+    
+
+    // 🚨 SECURITY FIX: Only specific emails can be Admin
+    const ADMIN_EMAILS = ['jemse123@gmail.com']; // REPLACE THIS WITH YOUR REAL ADMIN EMAIL
+    const isAdmin = ADMIN_EMAILS.includes(email.toLowerCase());
 
     const user = await User.create({
       name, email, phone, password: hash,
-      role: isFirst ? 'admin' : 'user',
-      plan: isFirst ? 'premium' : 'free',
-      status: isFirst ? 'approved' : 'pending',
+      role: isAdmin ? 'admin' : 'user',
+      plan: isAdmin ? 'premium' : 'free',
+      status: isAdmin ? 'approved' : 'pending',
     });
 
     res.status(201).json({ token: sign(user._id), user: safe(user) });
@@ -142,4 +146,5 @@ router.get('/owner', async (req, res) => {
 });
 
 module.exports = router;
+
 
