@@ -22,6 +22,10 @@ export default function usePresence() {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    // 👈 ADDED: Check if user is logged in before pinging
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
     let referrer = sessionStorage.getItem('ref_source') || '';
     let utm = {};
     try { utm = JSON.parse(sessionStorage.getItem('ref_utm') || '{}'); } catch {}
@@ -34,7 +38,10 @@ export default function usePresence() {
         console.log('[presence] ✓ OK', r.data);
       }).catch(e => {
         const s = e.response?.status;
-        console.error('[presence] ✗ FAIL', s, e.response?.data || e.message);
+        // Silently ignore 401s if the token expires while they are on the page
+        if (s !== 401) {
+          console.error('[presence] ✗ FAIL', s, e.response?.data || e.message);
+        }
       });
     };
 
