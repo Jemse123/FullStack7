@@ -305,7 +305,7 @@ export default function Admin() {
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <SectionHeader icon={Zap} title="Capabilities" count={capabilities.length} color="from-purple-500 to-fuchsia-500" inline />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="relative mb-8 p-6 rounded-3xl border transition-all duration-500 overflow-hidden ">
                 {capabilities.map(cap => (
                   <CapabilityCard key={cap._id} cap={cap} onManage={() => setManagingCap(cap)} />
                 ))}
