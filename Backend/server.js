@@ -28,7 +28,7 @@ const widgetRoutes = require('./routes/widgets');
 
 const app = express();
 app.use(cors({ 
-  origin: 'https://full-stack-7.vercel.app', 
+  origin: 'https://full-stack7.vercel.app', 
   credentials: true 
 }));
 app.use(express.json({ limit: '50mb' }));
