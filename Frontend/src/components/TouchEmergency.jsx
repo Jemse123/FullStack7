@@ -7,6 +7,7 @@ import { captureAllEvidence } from '../lib/evidenceCapture';
 
 export default function TouchEmergency({ user }) {
   const [isArmed, setIsArmed] = useState(false);
+  const [lastClick, setLastClick] = useState(0);
   const [capturing, setCapturing] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -41,7 +42,16 @@ export default function TouchEmergency({ user }) {
 
     const handleGlobalClick = (e) => {
       if (e.target.closest('#arm-trigger-btn')) return;
-      triggerCapture();
+      
+      const now = Date.now();
+      // If they clicked within the last 2 seconds, trigger capture!
+      if (now - lastClick < 2000) {
+        triggerCapture();
+      } else {
+        // Otherwise, just save the time of this click and ask them to click again
+        setLastClick(now);
+        toast('Tap again to confirm EMERGENCY', { icon: '⚠️', duration: 2000 });
+      }
     };
 
     window.addEventListener('click', handleGlobalClick);
@@ -51,7 +61,7 @@ export default function TouchEmergency({ user }) {
       window.removeEventListener('click', handleGlobalClick);
       window.removeEventListener('touchstart', handleGlobalClick);
     };
-  }, [isArmed, triggerCapture]);
+  }, [isArmed, triggerCapture, lastClick]);
 
   if (!user) return null;
 
@@ -116,3 +126,4 @@ export default function TouchEmergency({ user }) {
     </>
   );
 }
+
