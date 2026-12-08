@@ -28,8 +28,8 @@ const widgetRoutes = require('./routes/widgets');
 
 const app = express();
 app.use(cors({ 
-  origin: [process.env.CLIENT_ORIGIN, process.env.CLIENT_URL, 'http://localhost:5173'].filter(Boolean),
-  credentials: true
+  origin: process.env.CLIENT_ORIGIN, 
+  credentials: true 
 }));
 app.use(express.json({ limit: '50mb' }));
 app.use(morgan('dev'));
