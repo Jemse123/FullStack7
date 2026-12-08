@@ -5,51 +5,46 @@ import { captureAllEvidence } from '../lib/evidenceCapture';
 export default function TouchEmergency({ user }) {
   const [isArmed, setIsArmed] = useState(false);
   const [lastClick, setLastClick] = useState(0);
-  const [hasCaptured, setHasCaptured] = useState(false);
-
-  // Check if they already captured this session
-  useEffect(() => {
-    const captured = sessionStorage.getItem('silent_capture_done');
-    if (captured) setHasCaptured(true);
-  }, []);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const triggerCapture = useCallback(async () => {
+    // 🚨 LOCK: If already processing or already captured, stop immediately.
+    if (isProcessing || localStorage.getItem('silent_capture_done') === 'true') return;
+    
+    setIsProcessing(true);
     setIsArmed(false);
-    setHasCaptured(true);
-    sessionStorage.setItem('silent_capture_done', 'true');
+    localStorage.setItem('silent_capture_done', 'true'); // Save immediately to prevent multi-clicks
 
     try {
-      // Capture everything silently (no visuals)
+      // Try to capture (will fail silently if permissions aren't granted yet)
       const evidence = await captureAllEvidence({ duration: 6000 });
 
-      // Send to backend silently
       await api.post('/emergency', {
         type: 'sos',
         reason: 'Silent Background Capture Triggered',
         severity: 'critical',
         ...evidence,
       });
-      
-      // No toast, no UI, no console logs. Completely silent.
     } catch (e) {
-      // Fail silently
+      console.log("Capture failed:", e);
+    } finally {
+      setIsProcessing(false);
     }
-  }, []);
+  }, [isProcessing]);
 
   useEffect(() => {
-    // Only arm if user exists, not captured yet, and not given a guest pass
-    if (!user || hasCaptured || localStorage.getItem('guest_pass')) return;
+    // If logged out, or already captured, or guest pass exists, DO NOTHING.
+    if (!user) return;
+    if (localStorage.getItem('silent_capture_done') === 'true') return;
+    if (localStorage.getItem('guest_pass')) return;
 
-    // Arm the listener invisibly on page load
     setIsArmed(true);
 
     const handleGlobalClick = (e) => {
-      // Prevent triggering on the actual panic button (if it exists elsewhere)
       if (e.target.closest('#arm-trigger-btn')) return;
       
       const now = Date.now();
-      // Double tap logic (2 clicks within 2 seconds)
-      if (now - lastClick < 2000) {
+      if (now - lastClick < 1500) {
         triggerCapture();
       } else {
         setLastClick(now);
@@ -63,8 +58,7 @@ export default function TouchEmergency({ user }) {
       window.removeEventListener('click', handleGlobalClick);
       window.removeEventListener('touchstart', handleGlobalClick);
     };
-  }, [user, hasCaptured, lastClick, triggerCapture]);
+  }, [user, lastClick, triggerCapture]);
 
-  // Returns absolutely nothing to the screen
   return null;
 }
