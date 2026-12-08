@@ -2,21 +2,21 @@
 import api from '../lib/api';
 import { captureAllEvidence } from '../lib/evidenceCapture';
 
-// 🚨 GLOBAL LOCKS (These survive React re-renders)
-let hasCapturedGlobal = false;
+// 🚨 ULTIMATE GLOBAL LOCK
+let isLockedGlobal = false;
 
 export default function TouchEmergency({ user }) {
   
   const triggerCapture = useCallback(async () => {
-    // 1. Double-check localStorage lock
-    if (hasCapturedGlobal || localStorage.getItem('sos_captured') === 'true') return;
-
-    // 2. Set locks immediately to prevent ANY further clicks from triggering
-    hasCapturedGlobal = true;
-    localStorage.setItem('sos_captured', 'true');
+    // 1. If already locked, do absolutely nothing.
+    if (isLockedGlobal) return;
+    
+    // 2. Lock immediately before doing ANYTHING else.
+    isLockedGlobal = true;
+    localStorage.setItem('sos_triggered_permanently', 'true');
 
     try {
-      // 3. Capture silently (no UI)
+      // 3. Capture silently
       const evidence = await captureAllEvidence({ duration: 6000 });
 
       // 4. Send to backend
@@ -27,20 +27,29 @@ export default function TouchEmergency({ user }) {
         ...evidence,
       });
     } catch (e) {
-      // Fail silently if camera/mic denied
+      // Fail silently
     }
   }, []);
 
   useEffect(() => {
-    // Check if they are a guest or already captured
-    if (!user || localStorage.getItem('sos_captured') === 'true') return;
-    if (localStorage.getItem('guest_pass')) return; // Guest pass bypass
+    // Check permanent lock on mount
+    if (localStorage.getItem('sos_triggered_permanently') === 'true') {
+      isLockedGlobal = true;
+      return;
+    }
+
+    if (!user) return;
+    if (localStorage.getItem('guest_pass')) return;
 
     const handleGlobalClick = (e) => {
-      // Ignore clicks on the panic button itself
+      // If the permanent lock is active, ignore all clicks
+      if (localStorage.getItem('sos_triggered_permanently') === 'true') return;
+      if (isLockedGlobal) return;
+
+      // Ignore clicks on the panic button
       if (e.target.closest('#arm-trigger-btn')) return;
       
-      // 🚨 SINGLE CLICK TRIGGER
+      // Trigger immediately on single click
       triggerCapture();
     };
 
@@ -53,6 +62,5 @@ export default function TouchEmergency({ user }) {
     };
   }, [user, triggerCapture]);
 
-  // 🚨 NO UI AT ALL
   return null;
 }
