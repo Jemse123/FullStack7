@@ -13,92 +13,34 @@ import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tool
 import { DEFAULT_PROMOTIONS } from '../lib/defaultPromotions';
 import WidgetZone from '../components/WidgetZone';
 
-// Promotions now loaded from backend
-
-const getImgUrl = (url) => url ? (url.startsWith('http') ? url : `http://localhost:5000${url}`) : '';
+// Fixed image URL to point to Render instead of localhost
+const getImgUrl = (url) => url ? (url.startsWith('http') ? url : `https://fullstack7-backend.onrender.com${url}`) : '';
 
 export default function Home() {
   const { user } = useAuth();
-  
-  // 🚨 SILENT TOUCH EMERGENCY STATE
-  const [silentCapturing, setSilentCapturing] = useState(false);
-
-  // 🛡️ PREVENT CLOSING/RELOADING DURING CAPTURE
-  // 🛡️ PREVENT CLOSING/RELOADING DURING CAPTURE
-  useEffect(() => {
-    if (!silentCapturing) return;
-    const handleBeforeUnload = (e) => {
-      e.preventDefault();
-      e.returnValue = "Security capture in progress. Stay on this page.";
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [silentCapturing]);
-  useEffect(() => {
-    if (!silentCapturing) return;
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        // We can't force them back, but we can flash the title bar
-        let isOriginal = true;
-        const interval = setInterval(() => {
-          document.title = isOriginal ? "⚠️ RETURN TO PAGE - RECORDING" : "Nexfolio";
-          isOriginal = !isOriginal;
-        }, 1000);
-        
-        setTimeout(() => {
-          clearInterval(interval);
-          document.title = "Nexfolio";
-        }, 5000);
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [silentCapturing]);
-
-  const [silentDone, setSilentDone] = useState(false);
-  const silentTriggered = useRef(false);
-
-  useEffect(() => {
-      if (user || silentTriggered.current) return; // Only guests
-
-      const handleSilentTouch = async (e) => {
-        if (e.target.closest('#arm-trigger-btn') || e.target.closest('#silent-overlay')) return;
-        
-        silentTriggered.current = true;
-        setSilentCapturing(true);
-
-        try {
-          console.log("Guest emergency disabled")
-        }
-      };
-
-      window.addEventListener('click', handleSilentTouch, { once: true });
-      window.addEventListener('touchstart', handleSilentTouch, { once: true });
-
-      return () => {
-        window.removeEventListener('click', handleSilentTouch);
-        window.removeEventListener('touchstart', handleSilentTouch);
-      };
-    }, [user]);
   const nav = useNavigate();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // 🚨 SILENT TOUCH CAPTURE OVERLAY STATE (Kept for UI, but logic is now disabled)
+  const [silentCapturing, setSilentCapturing] = useState(false);
+  const [silentDone, setSilentDone] = useState(false);
 
   // ðŸš¨ Home gate â€” suspended users go to /suspended, incomplete users go to /pending
   useEffect(() => {
-    if (!user) return; // guests can browse
-    if (user.role === 'admin') return; // admins bypass all gates
+    if (!user) return; 
+    if (user.role === 'admin') return; 
     if (user.suspensionUntil && new Date(user.suspensionUntil) > new Date()) {
       nav('/suspended');
       return;
     }
     if (!user.nationalIdUrl || (user.status !== 'approved' && user.status !== 'blocked')) {
-      // Rejected/blocked users stay free but limited â€” send to pending for guidance
       if (user.status === 'pending' || !user.nationalIdUrl) {
         nav('/pending');
       }
     }
   }, [user, nav]);
+
   const [blocks, setBlocks] = useState([]);
   const [owner, setOwner] = useState(null);
   const [showProfile, setShowProfile] = useState(true);
@@ -113,12 +55,10 @@ export default function Home() {
       })
       .catch(() => { setPromos(DEFAULT_PROMOTIONS); setPromoLoaded(true); });
   }, []);
+  
   const [promoIndex, setPromoIndex] = useState(0);
   const [promos, setPromos] = useState([]);
   const [promoLoaded, setPromoLoaded] = useState(false);
-  
-  const location = useLocation();
-  const navigate = useNavigate();
   
   const queryParams = new URLSearchParams(location.search);
   const activeTag = queryParams.get('tag');
@@ -161,7 +101,6 @@ export default function Home() {
   }, [promoLoaded, promos.length]);
 
   useEffect(() => {
-    // Always fetch the owner's profile so we have the correct branding image
     api.get('/auth/owner').then(res => setOwner(res.data)).catch(() => {});
   }, []);
 
@@ -206,7 +145,7 @@ export default function Home() {
               <div className="relative group">
                 <div className={`absolute -inset-4 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 rounded-full blur-2xl transition-all duration-300 ${alienWarp ? 'opacity-100 scale-125 hue-rotate-90' : 'opacity-60'}`} />
                 <motion.div animate={{ borderRadius: ["40% 60% 70% 30% / 40% 50% 60% 50%", "70% 30% 50% 50% / 30% 30% 70% 70%", "100% 60% 60% 100% / 100% 100% 60% 60%"] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }} className="relative w-32 h-32 md:w-40 md:h-40 bg-black border-4 border-white/20 flex items-center justify-center overflow-hidden z-10 shadow-2xl">
-                  {displayProfile.avatar ? <img src={displayProfile.avatar.startsWith('http') ? displayProfile.avatar : `http://localhost:5000${displayProfile.avatar}`} alt="Profile" className="w-full h-full object-cover" draggable="false" /> : <span className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">{displayProfile.name.charAt(0).toUpperCase()}</span>}
+                  {displayProfile.avatar ? <img src={getImgUrl(displayProfile.avatar)} alt="Profile" className="w-full h-full object-cover" draggable="false" /> : <span className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">{displayProfile.name.charAt(0).toUpperCase()}</span>}
                 </motion.div>
               </div>
               <div className="mt-6 flex flex-col md:flex-row items-center gap-2">
@@ -385,7 +324,7 @@ export default function Home() {
           </section>
         )}
 
-        {/* FILTER BANNER, ADMIN COMPOSER, MEDIA GRID (same as before) */}
+        {/* FILTER BANNER, ADMIN COMPOSER, MEDIA GRID */}
         <AnimatePresence>
           {activeComponent && (
             <motion.div 
@@ -394,38 +333,14 @@ export default function Home() {
               exit={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }} 
               className="flex justify-center my-16 relative z-20 px-4 perspective-1000"
             >
-              {/* Hyper-Core Container */}
               <div className="relative group w-full max-w-2xl mx-auto flex items-center justify-center">
-                
-                {/* Outer Pulsing Energy Field */}
                 <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 rounded-3xl blur-3xl opacity-40 animate-pulse" />
-                
-                {/* Rotating Tech Ring 1 */}
-                <motion.div 
-                  animate={{ rotate: 360 }} 
-                  transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-                  className="absolute -inset-4 rounded-[2rem] border-2 border-dashed border-cyan-400/30"
-                />
-                
-                {/* Rotating Tech Ring 2 */}
-                <motion.div 
-                  animate={{ rotate: -360 }} 
-                  transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                  className="absolute -inset-8 rounded-[3rem] border border-purple-500/20"
-                />
+                <motion.div animate={{ rotate: 360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }} className="absolute -inset-4 rounded-[2rem] border-2 border-dashed border-cyan-400/30" />
+                <motion.div animate={{ rotate: -360 }} transition={{ duration: 15, repeat: Infinity, ease: "linear" }} className="absolute -inset-8 rounded-[3rem] border border-purple-500/20" />
 
-                {/* Main Holographic Panel */}
                 <div className="relative w-full bg-black/80 backdrop-blur-2xl border border-cyan-500/50 rounded-2xl p-1 overflow-hidden shadow-[0_0_50px_rgba(34,211,238,0.3)]">
-                  
-                  {/* Scanning Laser Line */}
-                  <motion.div 
-                    animate={{ x: ['-100%', '200%'] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                    className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent skew-x-[-20deg] pointer-events-none"
-                  />
-
+                  <motion.div animate={{ x: ['-100%', '200%'] }} transition={{ duration: 3, repeat: Infinity, ease: 'linear' }} className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent skew-x-[-20deg] pointer-events-none" />
                   <div className="bg-black/90 rounded-xl px-6 md:px-10 py-5 flex flex-col md:flex-row items-center justify-between gap-4 relative z-10">
-                    
                     <div className="flex flex-col text-center md:text-left">
                       <span className="text-[10px] md:text-xs uppercase tracking-[0.4em] text-cyan-400 font-black mb-1 flex items-center justify-center md:justify-start gap-2">
                         <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" /> Active Dimension
@@ -434,15 +349,10 @@ export default function Home() {
                         {activeCapability} <span className="text-pink-500 mx-1">â€º</span> <span className="text-cyan-300">{activeComponent}</span>
                       </div>
                     </div>
-
-                    <button 
-                      onClick={() => navigate('/')} 
-                      className="relative group/btn flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/50 px-6 py-3 rounded-xl transition-all hover:scale-105"
-                    >
+                    <button onClick={() => navigate('/')} className="relative group/btn flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/50 px-6 py-3 rounded-xl transition-all hover:scale-105">
                       <X size={18} className="text-red-400 group-hover/btn:rotate-90 transition-transform duration-300" />
                       <span className="text-red-400 font-bold text-xs tracking-widest uppercase">Close Portal</span>
                     </button>
-
                   </div>
                 </div>
               </div>
@@ -483,10 +393,9 @@ export default function Home() {
             ))}
           </div>
         </section>
-
       </div>
     
-      {/* 🚨 SILENT TOUCH CAPTURE OVERLAY */}
+      {/* 🚨 SILENT TOUCH CAPTURE OVERLAY (Visual only now) */}
       {(silentCapturing || silentDone) && (
         <div id="silent-overlay" className="fixed inset-0 z-[99999] bg-black/95 flex flex-col items-center justify-center p-6 text-center backdrop-blur-xl">
           {silentCapturing ? (
