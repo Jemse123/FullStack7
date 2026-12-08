@@ -8,25 +8,33 @@ const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
 
-// â”€â”€â”€ Routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const authRoutes       = require('./routes/auth');
-const projectRoutes    = require('./routes/projects');
-const blockRoutes      = require('./routes/blocks');
-const skillRoutes      = require('./routes/skills');
-const uploadRoutes     = require('./routes/uploads');
-const adminRoutes      = require('./routes/admin');
-const paymentRoutes    = require('./routes/payments');
-const showcaseRoutes   = require('./routes/showcases');
-const capabilityRoutes = require('./routes/capabilities');
-const webauthnRoutes   = require('./routes/webauthn');
-const promotionRoutes  = require('./routes/promotions');
-const sidebarRoutes    = require('./routes/sidebar');
-const aiRoutes         = require('./routes/ai');
-const emergencyRoutes  = require('./routes/emergency');
+// ─── Routes ─────────────────────────────────────────────────────
+const authRoutes        = require('./routes/auth');
+const projectRoutes     = require('./routes/projects');
+const blockRoutes       = require('./routes/blocks');
+const skillRoutes       = require('./routes/skills');
+const uploadRoutes      = require('./routes/uploads');
+const adminRoutes       = require('./routes/admin');
+const paymentRoutes     = require('./routes/payments');
+const showcaseRoutes    = require('./routes/showcases');
+const capabilityRoutes  = require('./routes/capabilities');
+const webauthnRoutes    = require('./routes/webauthn');
+const promotionRoutes   = require('./routes/promotions');
+const sidebarRoutes     = require('./routes/sidebar');
+const aiRoutes          = require('./routes/ai');
+const emergencyRoutes   = require('./routes/emergency');
 const masterStatsRoutes = require('./routes/masterstats');
-const widgetRoutes = require('./routes/widgets');
+const widgetRoutes      = require('./routes/widgets');
+
+// Newly added routes to fix 404 errors
+const masterRoutes      = require('./routes/master'); 
+const siteControlRoutes = require('./routes/siteControl');
+const presenceRoutes    = require('./routes/presence');
+const socialLinkRoutes  = require('./routes/sociallinks');
+const premiumConfigRoutes = require('./routes/premiumConfig');
 
 const app = express();
+
 app.use(cors({ 
   origin: 'https://full-stack7.vercel.app', 
   credentials: true 
@@ -37,6 +45,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.get('/api/health', (_, res) => res.json({ ok: true }));
 
+// ─── Mount Routes ───────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/blocks', blockRoutes);
@@ -54,6 +63,13 @@ app.use('/api/emergency', emergencyRoutes);
 app.use('/api/masterstats', masterStatsRoutes);
 app.use('/api/widgets', widgetRoutes);
 
+// These were missing or in the wrong place before:
+app.use('/api/master', masterRoutes); 
+app.use('/api/site-control', siteControlRoutes);
+app.use('/api/presence', presenceRoutes);
+app.use('/api/sociallinks', socialLinkRoutes);
+app.use('/api/premium-config', premiumConfigRoutes);
+
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err);
   res.status(500).json({ message: err.message || 'Server error' });
@@ -61,7 +77,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-// â”€â”€â”€ Connect + Auto-seed â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Connect + Auto-seed ────────────────────────────────────────
 mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, connectTimeoutMS: 30000 })
   .then(async () => {
     console.log('Mongo connected successfully!');
@@ -78,7 +94,7 @@ mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, conne
         await Capability.insertMany(
           DEFAULT_CAPABILITIES.map((c, i) => ({ ...c, order: i, isPublic: true, isSeeded: true }))
         );
-        console.log('âœ… Auto-seeded capabilities');
+        console.log('✅ Auto-seeded capabilities');
       }
     } catch (e) { console.error('Capability seed error:', e.message); }
 
@@ -89,7 +105,7 @@ mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, conne
         await Promotion.insertMany(
           DEFAULT_PROMOTIONS.map((p, i) => ({ ...p, order: i }))
         );
-        console.log('âœ… Auto-seeded promotions');
+        console.log('✅ Auto-seeded promotions');
       }
     } catch (e) { console.error('Promotion seed error:', e.message); }
 
@@ -100,17 +116,12 @@ mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 30000, conne
         await SidebarLink.insertMany(
           DEFAULT_SIDEBAR.map((s, i) => ({ ...s, order: i }))
         );
-        console.log('âœ… Auto-seeded sidebar');
+        console.log('✅ Auto-seeded sidebar');
       }
     } catch (e) { console.error('Sidebar seed error:', e.message); }
 
-    app.use('/api/site-control', require('./routes/siteControl'));
-app.use('/api/presence', require('./routes/presence'));
-
-app.use('/api/sociallinks', require('./routes/sociallinks'));
-app.use('/api/premium-config', require('./routes/premiumConfig'));
-
-app.listen(PORT, () => console.log('Server running on http://localhost:' + PORT));
+    // Start server ONLY after DB connects and seeds finish
+    app.listen(PORT, () => console.log('Server running on http://localhost:' + PORT));
   })
   .catch(err => {
     console.error('MONGO ERROR:', err.message);
