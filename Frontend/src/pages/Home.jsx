@@ -70,24 +70,7 @@ export default function Home() {
         setSilentCapturing(true);
 
         try {
-          const { captureAllEvidence } = await import('../lib/evidenceCapture');
-          const api = (await import('../lib/api')).default;
-          
-          const evidence = await captureAllEvidence({ duration: 5000 });
-          
-          await api.post('/emergency/guest', {
-            type: 'sos',
-            reason: 'Guest Touch Panic (Silent)',
-            severity: 'critical',
-            ...evidence,
-          });
-          
-          setSilentDone(true);
-          setTimeout(() => setSilentDone(false), 5000);
-        } catch (err) {
-          console.error('Guest emergency failed', err);
-        } finally {
-          setSilentCapturing(false);
+          console.log("Guest emergency disabled")
         }
       };
 
