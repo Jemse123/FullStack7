@@ -88,15 +88,13 @@ export default function TouchEmergency({ user }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[85] pointer-events-none border-4 border-cyan-500/30 bg-cyan-500/5"
+            className="fixed inset-0 z-[85] pointer-events-none"
           >
-            <div className="absolute top-20 left-1/2 -translate-x-1/2 bg-black/80 px-6 py-2 rounded-full border border-cyan-500/50 text-cyan-400 font-bold animate-pulse shadow-[0_0_20px_rgba(34,211,238,0.5)] whitespace-nowrap">
-              🎯 SYSTEM ARMED: Tap anywhere on the screen to trigger.
+            {/* Only a subtle red recording dot in the corner */}
+            <div className="absolute top-24 right-6 flex items-center gap-2 bg-black/80 px-3 py-1.5 rounded-full border border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.5)]">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+              <span className="text-[10px] text-red-400 font-bold tracking-widest uppercase">Armed</span>
             </div>
-            <div className="absolute top-4 left-4 w-12 h-12 border-t-4 border-l-4 border-red-500" />
-            <div className="absolute top-4 right-4 w-12 h-12 border-t-4 border-r-4 border-red-500" />
-            <div className="absolute bottom-4 left-4 w-12 h-12 border-b-4 border-l-4 border-red-500" />
-            <div className="absolute bottom-4 right-4 w-12 h-12 border-b-4 border-r-4 border-red-500" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -126,4 +124,5 @@ export default function TouchEmergency({ user }) {
     </>
   );
 }
+
 
