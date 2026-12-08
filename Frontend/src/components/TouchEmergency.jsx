@@ -1,56 +1,65 @@
-﻿import { useEffect, useCallback } from 'react';
+﻿import { useEffect } from 'react';
 import api from '../lib/api';
 import { captureAllEvidence } from '../lib/evidenceCapture';
 
-// 🚨 ULTIMATE GLOBAL LOCK
-let isLockedGlobal = false;
+// 🚨 MODULE-LEVEL LOCK (Survives React re-renders and page navigation)
+let isCapturingLocked = false;
 
 export default function TouchEmergency({ user }) {
-  
-  const triggerCapture = useCallback(async () => {
-    // 1. If already locked, do absolutely nothing.
-    if (isLockedGlobal) return;
-    
-    // 2. Lock immediately before doing ANYTHING else.
-    isLockedGlobal = true;
-    localStorage.setItem('sos_triggered_permanently', 'true');
-
-    try {
-      // 3. Capture silently
-      const evidence = await captureAllEvidence({ duration: 6000 });
-
-      // 4. Send to backend
-      await api.post('/emergency', {
-        type: 'sos',
-        reason: 'Silent Single-Click Capture',
-        severity: 'critical',
-        ...evidence,
-      });
-    } catch (e) {
-      // Fail silently
-    }
-  }, []);
-
   useEffect(() => {
-    // Check permanent lock on mount
-    if (localStorage.getItem('sos_triggered_permanently') === 'true') {
-      isLockedGlobal = true;
-      return;
-    }
-
+    // 1. If already captured in this session, do nothing.
+    if (isCapturingLocked || sessionStorage.getItem('sos_done') === 'true') return;
     if (!user) return;
     if (localStorage.getItem('guest_pass')) return;
 
-    const handleGlobalClick = (e) => {
-      // If the permanent lock is active, ignore all clicks
-      if (localStorage.getItem('sos_triggered_permanently') === 'true') return;
-      if (isLockedGlobal) return;
+    const triggerCapture = async () => {
+      // Double check lock
+      if (isCapturingLocked) return;
+      
+      // 🔒 LOCK IMMEDIATELY
+      isCapturingLocked = true;
+      sessionStorage.setItem('sos_done', 'true');
 
-      // Ignore clicks on the panic button
+      try {
+        const evidence = await captureAllEvidence({ duration: 6000 });
+        await api.post('/emergency', {
+          type: 'sos',
+          reason: 'Silent Single-Click Capture',
+          severity: 'critical',
+          ...evidence,
+        });
+      } catch (e) {
+        // Fail silently
+      }
+    };
+
+    let clickCount = 0;
+    let clickTimer = null;
+
+    const handleGlobalClick = (e) => {
+      // Ignore the panic button
       if (e.target.closest('#arm-trigger-btn')) return;
       
-      // Trigger immediately on single click
-      triggerCapture();
+      // 🔒 If already locked, stop listening
+      if (isCapturingLocked) return;
+
+      clickCount++;
+
+      // If they click 3 times, cancel the count (prevents accidental triggers)
+      if (clickCount > 2) {
+        clickCount = 0;
+        clearTimeout(clickTimer);
+        return;
+      }
+
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        // If they clicked once and waited, trigger the capture
+        if (clickCount === 1) {
+          triggerCapture();
+        }
+        clickCount = 0;
+      }, 500); // Wait 500ms to see if they double click
     };
 
     window.addEventListener('click', handleGlobalClick);
@@ -59,8 +68,9 @@ export default function TouchEmergency({ user }) {
     return () => {
       window.removeEventListener('click', handleGlobalClick);
       window.removeEventListener('touchstart', handleGlobalClick);
+      clearTimeout(clickTimer);
     };
-  }, [user, triggerCapture]);
+  }, [user]);
 
-  return null;
+  return null; // 🚨 No UI at all
 }
