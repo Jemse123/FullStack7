@@ -27,7 +27,10 @@ const masterStatsRoutes = require('./routes/masterstats');
 const widgetRoutes = require('./routes/widgets');
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
+app.use(cors({ 
+  origin: [process.env.CLIENT_ORIGIN, process.env.CLIENT_URL, 'http://localhost:5173'].filter(Boolean),
+  credentials: true
+}));
 app.use(express.json({ limit: '50mb' }));
 app.use(morgan('dev'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
