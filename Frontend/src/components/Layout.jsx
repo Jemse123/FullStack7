@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import useSystemBroadcast from '../hooks/useSystemBroadcast';
 import BroadcastBanner from './BroadcastBanner';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -26,7 +26,7 @@ export default function Layout({ children }) {
   const [showCamModal, setShowCamModal] = useState(false);
   const [camGuardEnabled, setCamGuardEnabled] = useState(false);
 
-  // 🚦 GLOBAL GATE — runs on EVERY page navigation
+  // ðŸš¦ GLOBAL GATE â€” runs on EVERY page navigation
   const location = useLocation();
   const navigate = useNavigate();
   
@@ -41,25 +41,25 @@ export default function Layout({ children }) {
     // Admin bypasses ALL gates
     if (user.role === 'admin') return;
     
-    // 1. Suspended → /suspended (highest priority)
+    // 1. Suspended â†’ /suspended (highest priority)
     if (user.suspensionUntil && new Date(user.suspensionUntil) > new Date()) {
       navigate('/suspended', { replace: true });
       return;
     }
     
-    // 2. Pending ID / rejected / no ID → /pending
+    // 2. Pending ID / rejected / no ID â†’ /pending
     if (user.status === 'pending' || user.status === 'rejected' || !user.nationalIdUrl) {
       navigate('/pending', { replace: true });
       return;
     }
     
-    // 3. Not approved (defensive) → /pending
+    // 3. Not approved (defensive) â†’ /pending
     if (user.status !== 'approved') {
       navigate('/pending', { replace: true });
       return;
     }
     
-    // 4. Approved non-premium → /premium (except profile page)
+    // 4. Approved non-premium â†’ /premium (except profile page)
     if (user.plan !== 'premium' && path !== '/profile') {
       navigate('/premium', { replace: true });
       return;
@@ -88,14 +88,14 @@ export default function Layout({ children }) {
 
   useLockdown(lockdownActive);
 
-  // ⚠️ Order matters: hook must come BEFORE any variable that uses its return
+  // âš ï¸ Order matters: hook must come BEFORE any variable that uses its return
   const { status: camStatus, suspicious, reason, lastEvent: camLastEvent, videoRef } = useWebcamGuard(webcamActive);
   const devtoolsOpen = useDevToolsDetector(lockdownActive);
 
   // Now it's safe to compute derived values
   const blurActive = isAdmin ? false : (suspicious || devtoolsOpen);
   const blurReason = devtoolsOpen
-    ? '🛠️ Developer Tools detected — close them to continue'
+    ? 'ðŸ› ï¸ Developer Tools detected â€” close them to continue'
     : reason;
 
   // Debug log AFTER everything is declared
@@ -190,3 +190,4 @@ export default function Layout({ children }) {
     </div>
   );
 }
+
