@@ -2,7 +2,8 @@ import axios from 'axios';
 
 // Hardcoded Render URL so Vercel cannot ignore it
 const api = axios.create({ 
-  baseURL: 'https://fullstack7-backend.onrender.com/api' 
+  baseURL: 'https://fullstack7-backend.onrender.com/api',
+  withCredentials: true // 👈 Added this line to fix the CORS/Network Error
 });
 
 api.interceptors.request.use((cfg) => {
