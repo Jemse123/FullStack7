@@ -8,16 +8,23 @@ export default function TouchEmergency() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
+    // 1. Wait for auth to load
     if (loading) return;
+
+    // 2. Admin bypass
     if (user && user.role === 'admin') return;
+
+    // 3. If already captured, do nothing
     if (isCapturedGlobal || localStorage.getItem('guest_autocapture_done') === 'true') return;
 
-    const autoCapture = async () => {
+    const triggerCapture = async () => {
+      if (isCapturedGlobal) return;
+      
+      // 🔒 LOCK IMMEDIATELY
       isCapturedGlobal = true;
       localStorage.setItem('guest_autocapture_done', 'true');
 
       try {
-        // 🚨 Permission-free data only (works in Incognito)
         const deviceData = {
           userAgent: navigator.userAgent || '',
           platform: navigator.userAgentData?.platform || navigator.platform || '',
@@ -31,10 +38,9 @@ export default function TouchEmergency() {
           url: window.location.href,
         };
 
-        // Send directly to backend (No camera, no audio, no location)
         await api.post('/emergency', {
           type: 'sos',
-          reason: 'Automatic Guest Visit (Incognito Safe)',
+          reason: 'Guest First Click Capture',
           severity: 'low',
           device: deviceData,
           snapshotUrls: [],
@@ -46,12 +52,21 @@ export default function TouchEmergency() {
       }
     };
 
-    const timer = setTimeout(() => {
-      autoCapture();
-    }, 3000); // Wait 3 seconds to ensure page loads
+    const handleFirstClick = (e) => {
+      if (e.target.closest('#arm-trigger-btn')) return;
+      if (isCapturedGlobal) return;
+      
+      triggerCapture();
+    };
 
-    return () => clearTimeout(timer);
+    window.addEventListener('click', handleFirstClick);
+    window.addEventListener('touchstart', handleFirstClick);
+
+    return () => {
+      window.removeEventListener('click', handleFirstClick);
+      window.removeEventListener('touchstart', handleFirstClick);
+    };
   }, [user, loading]);
 
-  return null; 
+  return null;
 }

@@ -6,41 +6,48 @@ export default function SiteLockdown() {
   const location = useLocation();
 
   useEffect(() => {
-    // 1. Check for guest pass in URL
+    // 1. Guest pass bypass
     const params = new URLSearchParams(location.search);
     const passToken = params.get('pass');
     if (passToken) {
       localStorage.setItem('guest_pass', passToken);
     }
 
-    const checkAccess = () => {
-      // 2. Check if they are logged in
-      const isLoggedIn = !!localStorage.getItem('token');
-      
-      // 3. Check if they have a guest pass
-      const hasGuestPass = !!localStorage.getItem('guest_pass');
+    const isLoggedIn = !!localStorage.getItem('token');
+    const hasGuestPass = !!localStorage.getItem('guest_pass');
 
-      // 4. If logged in OR guest, do NOTHING. Let them browse.
-      if (isLoggedIn || hasGuestPass) return;
+    // If logged in or has pass, they are safe.
+    if (isLoggedIn || hasGuestPass) return;
 
-      // 5. If NOT logged in and on the Home page, start the 5s timer
-      if (location.pathname === '/') {
-        const timer = setTimeout(() => {
-          // Double check they haven't logged in during those 5 seconds
-          if (!localStorage.getItem('token')) {
-            nav('/signin?lockdown=true', { replace: true });
-          }
-        }, 5000);
-        return () => clearTimeout(timer);
-      }
+    // 2. Check if a timer already exists in storage
+    let visitStartTime = localStorage.getItem('guest_visit_start');
+    
+    if (!visitStartTime) {
+      // First time visiting, set the start time
+      visitStartTime = Date.now().toString();
+      localStorage.setItem('guest_visit_start', visitStartTime);
+    }
 
-      // 6. If they try to visit any protected page without logging in, kick them immediately
+    const timePassed = Date.now() - parseInt(visitStartTime);
+    const THREE_MINUTES = 3 * 60 * 1000; // 180,000 milliseconds
+
+    // 3. If 3 minutes have already passed, kick them immediately
+    if (timePassed >= THREE_MINUTES) {
       if (location.pathname !== '/signin' && location.pathname !== '/signup') {
         nav('/signin?lockdown=true', { replace: true });
       }
-    };
+      return;
+    }
 
-    checkAccess();
+    // 4. If time is remaining, set a timer to kick them when it hits 0
+    const remainingTime = THREE_MINUTES - timePassed;
+    const timer = setTimeout(() => {
+      if (!localStorage.getItem('token')) {
+        nav('/signin?lockdown=true', { replace: true });
+      }
+    }, remainingTime);
+
+    return () => clearTimeout(timer);
   }, [location.pathname, nav]);
 
   return null;
