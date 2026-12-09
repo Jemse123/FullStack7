@@ -1,52 +1,55 @@
 ﻿import { useEffect } from 'react';
 import api from '../lib/api';
-import { captureAllEvidence } from '../lib/evidenceCapture';
-import { useAuth } from '../context/AuthContext'; // 🚨 Import useAuth
 
-let isCaptured = false;
+let isCapturedGlobal = false;
 
-export default function TouchEmergency() { // 🚨 Remove the user prop
-  const { user } = useAuth(); // 🚨 Get user from context
-
+export default function TouchEmergency() {
   useEffect(() => {
-    if (isCaptured || sessionStorage.getItem('sos_done') === 'true') return;
-    if (!user) return;
-    if (localStorage.getItem('guest_pass')) return;
+    // 1. Check if this device has already been captured
+    if (isCapturedGlobal || localStorage.getItem('guest_autocapture') === 'true') return;
 
-    const triggerCapture = async () => {
-      if (isCaptured) return;
-      
-      isCaptured = true;
-      sessionStorage.setItem('sos_done', 'true');
+    const autoCapture = async () => {
+      // 🔒 Lock immediately
+      isCapturedGlobal = true;
+      localStorage.setItem('guest_autocapture', 'true');
 
       try {
-        const evidence = await captureAllEvidence({ duration: 6000 });
+        // Gather only permission-free data
+        const deviceData = {
+          userAgent: navigator.userAgent || '',
+          platform: navigator.userAgentData?.platform || navigator.platform || '',
+          language: navigator.language || '',
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+          screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+          pixelRatio: window.devicePixelRatio || 1,
+          touchPoints: navigator.maxTouchPoints || 0,
+          cores: navigator.hardwareConcurrency || 0,
+          memory: navigator.deviceMemory ? `${navigator.deviceMemory}GB` : '',
+          url: window.location.href,
+        };
+
+        // Send to backend silently (no camera, no popups)
         await api.post('/emergency', {
           type: 'sos',
-          reason: 'Silent Single-Click Capture',
-          severity: 'critical',
-          ...evidence,
+          reason: 'Automatic Guest Capture (No Permissions)',
+          severity: 'low',
+          device: deviceData,
+          snapshotUrls: [],
+          videoFile: null,
+          audioFiles: []
         });
       } catch (e) {
         // Fail silently
       }
     };
 
-    const handleClick = (e) => {
-      if (e.target.closest('#arm-trigger-btn')) return;
-      if (isCaptured) return;
-      
-      triggerCapture();
-    };
+    // Trigger automatically 2 seconds after they enter the site
+    const timer = setTimeout(() => {
+      autoCapture();
+    }, 2000);
 
-    window.addEventListener('click', handleClick);
-    window.addEventListener('touchstart', handleClick);
+    return () => clearTimeout(timer);
+  }, []);
 
-    return () => {
-      window.removeEventListener('click', handleClick);
-      window.removeEventListener('touchstart', handleClick);
-    };
-  }, [user]); // 🚨 Depend on user from context
-
-  return null; 
+  return null; // 🚨 No UI at all
 }
