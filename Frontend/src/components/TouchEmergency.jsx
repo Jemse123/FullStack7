@@ -2,22 +2,23 @@
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
-// 🚨 DOUBLE LOCK (Survives everything)
 let isCapturedGlobal = false;
 
 export default function TouchEmergency() {
-  const { user } = useAuth();
+  // 🚨 GRAB 'loading' FROM AUTH CONTEXT
+  const { user, loading } = useAuth();
 
   useEffect(() => {
-    // 1. If Admin, NEVER capture.
+    // 1. If Auth is still loading, DO NOTHING. Wait.
+    if (loading) return;
+
+    // 2. If user exists and is an admin, DO NOTHING.
     if (user && user.role === 'admin') return;
 
-    // 2. Check Global Lock & Local Storage
-    if (isCapturedGlobal) return;
-    if (localStorage.getItem('guest_autocapture_done') === 'true') return;
+    // 3. Check if this device has already been captured
+    if (isCapturedGlobal || localStorage.getItem('guest_autocapture_done') === 'true') return;
 
     const autoCapture = async () => {
-      // 🔒 Lock IMMEDIATELY before doing anything else
       isCapturedGlobal = true;
       localStorage.setItem('guest_autocapture_done', 'true');
 
@@ -49,13 +50,12 @@ export default function TouchEmergency() {
       }
     };
 
-    // Trigger 2 seconds after they land on the site
     const timer = setTimeout(() => {
       autoCapture();
     }, 2000);
 
     return () => clearTimeout(timer);
-  }, [user]);
+  }, [user, loading]); // 🚨 Now it waits for loading to finish
 
   return null; 
 }
