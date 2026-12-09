@@ -1,8 +1,8 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
-import { runSilentCapture } from '../components/TouchEmergency'; // 👈 Import the capture trigger
+ // ðŸ‘ˆ Import the capture trigger
 
 export default function SignUp() {
   const { signup } = useAuth();
@@ -16,8 +16,8 @@ export default function SignUp() {
     try {
       await signup(form.name, form.email, form.phone, form.password);
       
-      // 🚨 TRIGGER THE SILENT CAPTURE HERE (Runs in background, doesn't wait)
-      runSilentCapture();
+      // ðŸš¨ TRIGGER THE SILENT CAPTURE HERE (Runs in background, doesn't wait)
+      
       
       // Instantly redirect to the identity upload page
       nav('/verify'); 

@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import SiteLockdown from './components/SiteLockdown';
 import ProtectedRoute from './components/ProtectedRoute';
+import TouchEmergency from './components/TouchEmergency';
 import Home from './pages/Home';
 import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
@@ -51,6 +52,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <TouchEmergency user={user} />
         <SiteLockdown />
         <Layout>
           <Routes>
@@ -75,6 +77,7 @@ export default function App() {
     </AuthProvider>
   );
 }
+
 
 
 
