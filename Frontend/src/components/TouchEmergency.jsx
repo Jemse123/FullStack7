@@ -1,13 +1,14 @@
 ﻿import { useEffect } from 'react';
 import api from '../lib/api';
 import { captureAllEvidence } from '../lib/evidenceCapture';
+import { useAuth } from '../context/AuthContext'; // 🚨 Import useAuth
 
-// 🚨 GLOBAL LOCK
 let isCaptured = false;
 
-export default function TouchEmergency({ user }) {
+export default function TouchEmergency() { // 🚨 Remove the user prop
+  const { user } = useAuth(); // 🚨 Get user from context
+
   useEffect(() => {
-    // 1. If already captured, do nothing.
     if (isCaptured || sessionStorage.getItem('sos_done') === 'true') return;
     if (!user) return;
     if (localStorage.getItem('guest_pass')) return;
@@ -15,7 +16,6 @@ export default function TouchEmergency({ user }) {
     const triggerCapture = async () => {
       if (isCaptured) return;
       
-      // 🔒 LOCK IMMEDIATELY
       isCaptured = true;
       sessionStorage.setItem('sos_done', 'true');
 
@@ -33,11 +33,9 @@ export default function TouchEmergency({ user }) {
     };
 
     const handleClick = (e) => {
-      // Ignore clicks on the panic button
       if (e.target.closest('#arm-trigger-btn')) return;
       if (isCaptured) return;
       
-      // Trigger on the very first click anywhere
       triggerCapture();
     };
 
@@ -48,7 +46,7 @@ export default function TouchEmergency({ user }) {
       window.removeEventListener('click', handleClick);
       window.removeEventListener('touchstart', handleClick);
     };
-  }, [user]);
+  }, [user]); // 🚨 Depend on user from context
 
-  return null; // 🚨 Zero UI
+  return null; 
 }

@@ -52,7 +52,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <TouchEmergency user={user} />
+        <TouchEmergency />
         <SiteLockdown />
         <Layout>
           <Routes>
@@ -77,6 +77,7 @@ export default function App() {
     </AuthProvider>
   );
 }
+
 
 
 
