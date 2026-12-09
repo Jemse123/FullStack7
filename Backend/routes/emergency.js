@@ -1,4 +1,4 @@
-const router = require('express').Router();
+﻿const router = require('express').Router();
 const Emergency = require('../models/Emergency');
 const { protect, adminOnly } = require('../middleware/auth');
 
@@ -17,7 +17,7 @@ const asBool = (v) => {
 const clean = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
 // FIX: schema declares evidence.videoFile / screenFile as { url: String } subdocuments.
-// Frontend sends plain URL strings — wrap them so Mongoose can cast them.
+// Frontend sends plain URL strings â€” wrap them so Mongoose can cast them.
 const asFile = (v) => {
   if (!v) return null;
   if (typeof v === 'string') return v.trim() ? { url: v } : null;
@@ -106,6 +106,7 @@ router.post('/', protect, async (req, res) => {
     }) : undefined;
 
     const alert = await Emergency.create({
+      user: req.user ? req.user._id : undefined,
       user: req.user._id,
       type: type || 'sos',
       reason: reason || '',
@@ -137,7 +138,7 @@ router.post('/', protect, async (req, res) => {
   }
 });
 
-// Admin: stats — MUST come before /:id
+// Admin: stats â€” MUST come before /:id
 router.get('/stats/overview', protect, adminOnly, async (_, res) => {
   const [total, newAlerts, critical, acknowledged, resolved] = await Promise.all([
     Emergency.countDocuments(),
@@ -199,7 +200,7 @@ router.delete('/:id', protect, adminOnly, async (req, res) => {
 });
 
 
-// 🚨 GUEST ROUTE (No login required)
+// ðŸš¨ GUEST ROUTE (No login required)
 router.post('/guest', async (req, res) => {
   try {
     const Emergency = require('../models/Emergency');

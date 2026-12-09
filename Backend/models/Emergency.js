@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
   user:        { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
   type:        { type: String, enum: ['sos', 'auto_risk', 'alert', 'suspicious'], default: 'sos' },
@@ -9,7 +9,7 @@ const schema = new mongoose.Schema({
   resolvedBy:  { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   resolvedAt:  { type: Date, default: null },
 
-  // 🎯 EVIDENCE
+  // ðŸŽ¯ EVIDENCE
   evidence: {
     snapshots:   [{ url: String, timestamp: Date, label: String }],
     audioFiles:  [{ url: String, duration: Number }],
@@ -22,7 +22,7 @@ const schema = new mongoose.Schema({
     timeline:    [{ action: String, timestamp: Date }],
   },
 
-  // 🔍 ADMIN REVIEW
+  // ðŸ” ADMIN REVIEW
   reviewedAt:  { type: Date, default: null },
   reviewNotes: String,
   flagged:     { type: Boolean, default: false },
