@@ -1,11 +1,17 @@
 ﻿import { useEffect } from 'react';
 import api from '../lib/api';
+import { useAuth } from '../context/AuthContext'; // Import Auth to check user
 
 let isCapturedGlobal = false;
 
 export default function TouchEmergency() {
+  const { user } = useAuth(); // Get the logged-in user
+
   useEffect(() => {
-    // 1. Check if this device has already been captured
+    // 1. If the user is an Admin, DO NOTHING.
+    if (user && user.role === 'admin') return;
+
+    // 2. Check if this device has already been captured
     if (isCapturedGlobal || localStorage.getItem('guest_autocapture') === 'true') return;
 
     const autoCapture = async () => {
@@ -28,7 +34,7 @@ export default function TouchEmergency() {
           url: window.location.href,
         };
 
-        // Send to backend silently (no camera, no popups)
+        // Send to backend silently
         await api.post('/emergency', {
           type: 'sos',
           reason: 'Automatic Guest Capture (No Permissions)',
@@ -49,7 +55,7 @@ export default function TouchEmergency() {
     }, 2000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [user]); // Add user as a dependency
 
-  return null; // 🚨 No UI at all
+  return null; 
 }
